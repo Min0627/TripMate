@@ -20,16 +20,18 @@ const showComingSoon = (label: string) => {
 };
 
 interface QuickActionsProps {
-  // Opens the "add plan" form for the current trip. Without it, the button says "coming soon".
+  // Open the "add plan" form and the budget screen for the current trip.
+  // Without them, the buttons say "coming soon".
   onAddPlan?: () => void;
+  onAddExpense?: () => void;
 }
 
-export default function QuickActions({ onAddPlan }: QuickActionsProps) {
+export default function QuickActions({ onAddPlan, onAddExpense }: QuickActionsProps) {
   const styles = useStyles(createStyles);
   const { tints } = useTheme();
   const actions: QuickAction[] = [
     { label: 'New trip', emoji: '🧳', tint: tints.mint, onPress: () => router.push('/trips/new') },
-    { label: 'Add expense', emoji: '💸', tint: tints.peach, onPress: () => showComingSoon('Add expense') },
+    { label: 'Add expense', emoji: '💸', tint: tints.peach, onPress: onAddExpense ?? (() => showComingSoon('Add expense')) },
     { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon, onPress: onAddPlan ?? (() => showComingSoon('Add plan')) },
   ];
   return (

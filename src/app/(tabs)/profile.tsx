@@ -4,7 +4,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import Backdrop from '../../components/Backdrop';
@@ -14,6 +14,7 @@ import ThemePicker from '../../components/ThemePicker';
 import { CURRENCIES } from '../../constants/currencies';
 import { ISLAND_CLEARANCE, radius, spacing, Theme } from '../../constants/theme';
 import { useProfile } from '../../context/ProfileContext';
+import { sendTestAlert } from '../../services/notifications';
 import { useStyles, useTheme } from '../../context/ThemeContext';
 
 const AVATARS = ['😎', '🧑‍🚀', '🦊', '🐼', '🐙', '🌴', '🦋', '🍜', '🎒', '🌈', '🐳', '🦄'];
@@ -33,6 +34,22 @@ export default function ProfileScreen() {
     month: 'long',
     year: 'numeric',
   });
+
+  // Lets you check that reminders will really reach this phone.
+  const handleTestAlert = async () => {
+    const result = await sendTestAlert();
+    if (result === 'scheduled') {
+      Alert.alert('Test alert on its way', 'It should arrive in about 5 seconds. You can switch to another app or lock the screen.');
+    } else if (result === 'denied') {
+      Alert.alert(
+        'Alerts are off',
+        'TripMate isn’t allowed to send notifications. Turn them on in Settings.',
+        [{ text: 'Not now', style: 'cancel' }, { text: 'Open Settings', onPress: () => Linking.openSettings() }],
+      );
+    } else {
+      Alert.alert('Not available here', 'Phone alerts only work on a phone, not in a web browser.');
+    }
+  };
 
   const handleSave = () => {
     updateProfile({ name: name.trim(), avatar, homeCurrency });
@@ -106,6 +123,10 @@ export default function ProfileScreen() {
         <Text style={styles.label}>Theme</Text>
         <Text style={styles.hint}>Changes the colors of the whole app, straight away.</Text>
         <ThemePicker />
+
+        <Text style={styles.label}>Reminder alerts</Text>
+        <Text style={styles.hint}>Send yourself a test to check that flight and train alerts will reach you.</Text>
+        <PrimaryButton variant="secondary" label="Send a test alert" onPress={handleTestAlert} />
 
         <View style={styles.actions}>
           <PrimaryButton label="Save profile" onPress={handleSave} />

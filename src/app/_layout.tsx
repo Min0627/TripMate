@@ -1,17 +1,33 @@
 // The root layout wraps every screen in the app.
 // Expo Router reads this file automatically.
 
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { ExpensesProvider } from '../context/ExpensesContext';
 import { ItineraryProvider } from '../context/ItineraryContext';
+import { PackingProvider } from '../context/PackingContext';
 import { ProfileProvider } from '../context/ProfileContext';
+import { RemindersProvider } from '../context/RemindersContext';
 import { ThemeProvider, useTheme } from '../context/ThemeContext';
 import { TripsProvider } from '../context/TripsContext';
+import { setUpNotifications, useTappedAlert } from '../services/notifications';
+
+// Tells the phone how to show alerts. Runs once when the app starts.
+setUpNotifications();
 
 // This part is split out because it needs the theme, and the theme only exists
 // INSIDE <ThemeProvider>.
 function ThemedStack() {
   const { theme, colors } = useTheme();
+
+  // Tapping an alert opens that trip's page.
+  const tappedAlert = useTappedAlert();
+  useEffect(() => {
+    if (tappedAlert) {
+      router.push({ pathname: '/trips/[id]', params: { id: tappedAlert.tripId } });
+    }
+  }, [tappedAlert]);
 
   // The look shared by every screen that shows a header bar with a back button.
   const screenHeader = {
@@ -33,9 +49,15 @@ function ThemedStack() {
           contentStyle paints every screen's background, so there's no white flash between them. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="discover/index" options={{ ...screenHeader, title: 'Discover' }} />
+        <Stack.Screen name="discover/[id]" options={{ ...screenHeader, title: 'Idea' }} />
         <Stack.Screen name="trips/new" options={{ ...screenHeader, title: 'New trip' }} />
         <Stack.Screen name="trips/[id]/index" options={{ ...screenHeader, title: 'Trip' }} />
         <Stack.Screen name="trips/[id]/plan" options={{ ...screenHeader, title: 'Add plan' }} />
+        <Stack.Screen name="trips/[id]/budget" options={{ ...screenHeader, title: 'Budget' }} />
+        <Stack.Screen name="trips/[id]/expense" options={{ ...screenHeader, title: 'Edit expense' }} />
+        <Stack.Screen name="trips/[id]/packing" options={{ ...screenHeader, title: 'Packing list' }} />
+        <Stack.Screen name="trips/[id]/reminder" options={{ ...screenHeader, title: 'Add reminder' }} />
         <Stack.Screen name="trips/[id]/edit" options={{ ...screenHeader, title: 'Edit trip' }} />
       </Stack>
     </>
@@ -49,7 +71,13 @@ export default function RootLayout() {
       <ProfileProvider>
         <TripsProvider>
           <ItineraryProvider>
-            <ThemedStack />
+            <ExpensesProvider>
+              <RemindersProvider>
+                <PackingProvider>
+                  <ThemedStack />
+                </PackingProvider>
+              </RemindersProvider>
+            </ExpensesProvider>
           </ItineraryProvider>
         </TripsProvider>
       </ProfileProvider>

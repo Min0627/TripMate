@@ -44,8 +44,9 @@ export default function BudgetCard({ trip, expenses }: BudgetCardProps) {
   if (trip.budget === 0) {
     return (
       <Card title="Budget">
+        {spent > 0 && <Text style={styles.spent}>{formatMoney(spent, trip.currency)} spent</Text>}
         <Text style={styles.noBudget}>
-          No budget set yet. Tap your trip, then add one to start tracking.
+          No budget set yet. Open your trip, tap Edit and add one to see how much is left.
         </Text>
       </Card>
     );

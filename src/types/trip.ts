@@ -25,10 +25,14 @@ export type TripInput = Omit<Trip, 'id' | 'createdAt'>;
 export interface Expense {
   id: string;
   tripId: string;
-  title: string;
+  title: string; // what it was for. Can be empty: then we show the category name
   amount: number; // in the trip's currency (for now)
   category: ExpenseCategory;
+  dayNumber: number; // which day it was spent. 0 = before the trip (flights, hotel bookings)
 }
+
+// What the user fills in on the expense form. The app adds `id` itself.
+export type ExpenseInput = Omit<Expense, 'id'>;
 
 export interface ItineraryItem {
   id: string;
@@ -42,3 +46,26 @@ export interface ItineraryItem {
 
 // What the user fills in on the plan form. The app adds `id` itself.
 export type ItineraryItemInput = Omit<ItineraryItem, 'id'>;
+
+export type ReminderKind = 'flight' | 'train' | 'stay' | 'other';
+
+export interface Reminder {
+  id: string;
+  tripId: string;
+  kind: ReminderKind;
+  title: string; // can be empty: then we show the kind's name
+  dayNumber: number; // 1 = first day of the trip. 0 = the day BEFORE the trip starts
+  time: string; // 24-hour time of the event, e.g. "09:30"
+  alertBeforeMinutes: number; // 0 = alert at the event time
+  notificationId: string | null; // the phone's id for the scheduled alert, so we can cancel it
+}
+
+// What the user fills in on the reminder form. The app fills in the rest.
+export type ReminderInput = Omit<Reminder, 'id' | 'notificationId'>;
+
+export interface PackingItem {
+  id: string;
+  tripId: string;
+  name: string;
+  packed: boolean;
+}

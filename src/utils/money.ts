@@ -15,3 +15,19 @@ export function formatMoney(amount: number, currency: string): string {
     return `${currency} ${Math.round(amount).toLocaleString()}`;
   }
 }
+
+// Like formatMoney, but keeps cents when there are any: 12.5 -> "RM 12.50", 12 -> "RM 12".
+// Used for single expenses, where rounding 12.50 up to 13 would look wrong.
+export function formatExactMoney(amount: number, currency: string): string {
+  const hasCents = Math.abs(amount - Math.round(amount)) > 0.001;
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: hasCents ? 2 : 0,
+      maximumFractionDigits: hasCents ? 2 : 0,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  }
+}

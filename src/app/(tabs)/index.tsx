@@ -14,10 +14,12 @@ import PrimaryButton from '../../components/PrimaryButton';
 import QuickActions from '../../components/QuickActions';
 import TripPassCard from '../../components/TripPassCard';
 import { ISLAND_CLEARANCE, spacing, Theme } from '../../constants/theme';
+import { useExpenses } from '../../context/ExpensesContext';
 import { useItinerary } from '../../context/ItineraryContext';
 import { useProfile } from '../../context/ProfileContext';
 import { useTrips } from '../../context/TripsContext';
 import { getGreeting } from '../../utils/dates';
+import { getExpensesForTrip } from '../../utils/budget';
 import { getCurrentDayNumber, getItemsForDay } from '../../utils/itinerary';
 import { getDailyTagline } from '../../utils/taglines';
 import { getFeaturedTrip, getTripStatus } from '../../utils/trips';
@@ -29,6 +31,7 @@ export default function DashboardScreen() {
   const { profile } = useProfile();
   const { trips, isLoading } = useTrips();
   const { items } = useItinerary();
+  const { expenses } = useExpenses();
 
   const greeting = profile.name === '' ? getGreeting() : `${getGreeting()}, ${profile.name}`;
   const featuredTrip = getFeaturedTrip(trips);
@@ -65,6 +68,9 @@ export default function DashboardScreen() {
               <TripPassCard trip={featuredTrip} />
             </BouncyPressable>
             <QuickActions
+              onAddExpense={() =>
+                router.push({ pathname: '/trips/[id]/budget', params: { id: featuredTrip.id } })
+              }
               onAddPlan={() =>
                 router.push({
                   pathname: '/trips/[id]/plan',
@@ -72,8 +78,14 @@ export default function DashboardScreen() {
                 })
               }
             />
-            {/* Expenses arrive in a later phase, so the budget starts empty. */}
-            <BudgetCard trip={featuredTrip} expenses={[]} />
+            {/* Tap the budget to open the full budget screen, where you log expenses. */}
+            <BouncyPressable
+              onPress={() => router.push({ pathname: '/trips/[id]/budget', params: { id: featuredTrip.id } })}
+              accessibilityRole="button"
+              accessibilityLabel="Open the budget"
+            >
+              <BudgetCard trip={featuredTrip} expenses={getExpensesForTrip(expenses, featuredTrip.id)} />
+            </BouncyPressable>
             {/* Today's plans during the trip, or Day 1 before it starts. Tap to open the trip page. */}
             <BouncyPressable
               onPress={() => openTrip(featuredTrip.id)}

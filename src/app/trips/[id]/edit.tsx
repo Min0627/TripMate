@@ -7,7 +7,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '../../../components/PrimaryButton';
 import TripForm from '../../../components/TripForm';
 import { spacing, Theme } from '../../../constants/theme';
+import { useExpenses } from '../../../context/ExpensesContext';
 import { useItinerary } from '../../../context/ItineraryContext';
+import { usePacking } from '../../../context/PackingContext';
+import { useReminders } from '../../../context/RemindersContext';
 import { useTrips } from '../../../context/TripsContext';
 import { TripInput } from '../../../types/trip';
 import { confirmDestructive } from '../../../utils/confirm';
@@ -18,6 +21,9 @@ export default function EditTripScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getTripById, updateTrip, deleteTrip } = useTrips();
   const { deleteItemsForTrip } = useItinerary();
+  const { deleteExpensesForTrip } = useExpenses();
+  const { deleteItemsForTrip: deletePackingForTrip } = usePacking();
+  const { rescheduleForTrip, deleteRemindersForTrip } = useReminders();
   const trip = getTripById(id);
 
   if (!trip) {
@@ -31,6 +37,8 @@ export default function EditTripScreen() {
 
   const handleSubmit = (values: TripInput) => {
     updateTrip(trip.id, values);
+    // If the dates moved, every alert has to move with them.
+    rescheduleForTrip({ ...trip, ...values });
     router.back();
   };
 
@@ -44,7 +52,10 @@ export default function EditTripScreen() {
         // dismissTo goes back to the Trips tab, past this screen and the trip page.
         router.dismissTo('/trips');
         deleteTrip(trip.id);
-        deleteItemsForTrip(trip.id); // its plans go with it
+        deleteItemsForTrip(trip.id); // its plans, expenses and reminders go with it
+        deleteExpensesForTrip(trip.id);
+        deletePackingForTrip(trip.id);
+        deleteRemindersForTrip(trip.id); // and cancels their phone alerts
       },
     );
   };

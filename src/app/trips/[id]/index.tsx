@@ -5,14 +5,24 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Backdrop from '../../../components/Backdrop';
+import BouncyPressable from '../../../components/BouncyPressable';
+import BudgetCard from '../../../components/BudgetCard';
 import DayTabs from '../../../components/DayTabs';
+import PackingCard from '../../../components/PackingCard';
 import PlanItemCard from '../../../components/PlanItemCard';
+import ReminderRow from '../../../components/ReminderRow';
 import PrimaryButton from '../../../components/PrimaryButton';
 import { radius, spacing, Theme } from '../../../constants/theme';
+import { useExpenses } from '../../../context/ExpensesContext';
 import { useItinerary } from '../../../context/ItineraryContext';
+import { usePacking } from '../../../context/PackingContext';
+import { useReminders } from '../../../context/RemindersContext';
 import { useStyles } from '../../../context/ThemeContext';
 import { useTrips } from '../../../context/TripsContext';
+import { getExpensesForTrip } from '../../../utils/budget';
 import { formatLongDate, formatShortDate, parseDateString, tripLengthInDays } from '../../../utils/dates';
+import { getItemsForTrip } from '../../../utils/packing';
+import { sortReminders } from '../../../utils/reminders';
 import { getCurrentDayNumber, getDayCount, getDayDate, getItemsForDay } from '../../../utils/itinerary';
 
 export default function TripDetailsScreen() {
@@ -20,6 +30,9 @@ export default function TripDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getTripById } = useTrips();
   const { items } = useItinerary();
+  const { expenses } = useExpenses();
+  const { reminders } = useReminders();
+  const { items: packingItems } = usePacking();
   const trip = getTripById(id);
 
   // Opens on today's day during the trip, otherwise Day 1. The user can then tap any tab.
@@ -42,6 +55,7 @@ export default function TripDetailsScreen() {
   }));
   const day = Math.min(selectedDay ?? getCurrentDayNumber(trip), dayCount);
   const dayItems = getItemsForDay(items, trip.id, day);
+  const tripReminders = sortReminders(trip, reminders.filter((reminder) => reminder.tripId === trip.id));
   const tripPlanCount = items.filter((item) => item.tripId === trip.id).length;
 
   const openPlan = (itemId?: string) => {
@@ -84,6 +98,27 @@ export default function TripDetailsScreen() {
           </Text>
         </View>
 
+        {/* Tap the budget to open the budget screen and log expenses. */}
+        <View style={styles.budgetBlock}>
+          <BouncyPressable
+            onPress={() => router.push({ pathname: '/trips/[id]/budget', params: { id: trip.id } })}
+            accessibilityRole="button"
+            accessibilityLabel="Open the budget"
+          >
+            <BudgetCard trip={trip} expenses={getExpensesForTrip(expenses, trip.id)} />
+          </BouncyPressable>
+        </View>
+
+        <View style={styles.budgetBlock}>
+          <BouncyPressable
+            onPress={() => router.push({ pathname: '/trips/[id]/packing', params: { id: trip.id } })}
+            accessibilityRole="button"
+            accessibilityLabel="Open the packing list"
+          >
+            <PackingCard items={getItemsForTrip(packingItems, trip.id)} />
+          </BouncyPressable>
+        </View>
+
         <Text style={styles.sectionTitle}>Itinerary</Text>
         <DayTabs days={days} selectedDay={day} onSelect={setSelectedDay} />
 
@@ -100,12 +135,46 @@ export default function TripDetailsScreen() {
           </View>
         ) : (
           dayItems.map((item, index) => (
-            <PlanItemCard key={item.id} item={item} index={index} onPress={() => openPlan(item.id)} />
+            <PlanItemCard
+              key={item.id}
+              item={item}
+              index={index}
+              destination={trip.destination}
+              onPress={() => openPlan(item.id)}
+            />
           ))
         )}
 
         <View style={styles.actions}>
           <PrimaryButton label="Add plan" onPress={() => openPlan()} />
+        </View>
+
+        <Text style={styles.sectionTitle}>Reminders</Text>
+        {tripReminders.length === 0 ? (
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>No reminders yet</Text>
+            <Text style={styles.emptyText}>
+              Get an alert before a flight, a train or a hotel check-in so you never miss one.
+            </Text>
+          </View>
+        ) : (
+          tripReminders.map((reminder) => (
+            <ReminderRow
+              key={reminder.id}
+              trip={trip}
+              reminder={reminder}
+              onPress={() =>
+                router.push({ pathname: '/trips/[id]/reminder', params: { id: trip.id, reminderId: reminder.id } })
+              }
+            />
+          ))
+        )}
+        <View style={styles.actions}>
+          <PrimaryButton
+            variant="secondary"
+            label="Add reminder"
+            onPress={() => router.push({ pathname: '/trips/[id]/reminder', params: { id: trip.id } })}
+          />
         </View>
       </ScrollView>
     </View>
@@ -156,11 +225,15 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
     color: colors.sun,
     marginTop: spacing.sm,
   },
+  budgetBlock: {
+    marginTop: spacing.md,
+    marginBottom: -spacing.xs,
+  },
   sectionTitle: {
     fontSize: 20,
     fontWeight: '800',
     color: colors.ink,
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
   dayHeading: {

@@ -52,6 +52,9 @@ export default function TripsScreen() {
           <View style={styles.header}>
             <Text style={styles.title}>All trips</Text>
             <PrimaryButton label="New trip" onPress={() => router.push('/trips/new')} />
+            <View style={styles.discoverButton}>
+              <PrimaryButton variant="secondary" label="🌍 Discover ideas" onPress={() => router.push('/discover')} />
+            </View>
           </View>
         }
         ListEmptyComponent={
@@ -83,6 +86,9 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
     color: colors.ink,
     letterSpacing: -0.8,
     marginBottom: spacing.md,
+  },
+  discoverButton: {
+    marginTop: spacing.sm,
   },
   sectionTitle: {
     fontSize: 18,

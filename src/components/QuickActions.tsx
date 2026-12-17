@@ -19,13 +19,18 @@ const showComingSoon = (label: string) => {
   Alert.alert(label, 'This feature is coming soon.');
 };
 
-export default function QuickActions() {
+interface QuickActionsProps {
+  // Opens the "add plan" form for the current trip. Without it, the button says "coming soon".
+  onAddPlan?: () => void;
+}
+
+export default function QuickActions({ onAddPlan }: QuickActionsProps) {
   const styles = useStyles(createStyles);
   const { tints } = useTheme();
   const actions: QuickAction[] = [
     { label: 'New trip', emoji: '🧳', tint: tints.mint, onPress: () => router.push('/trips/new') },
     { label: 'Add expense', emoji: '💸', tint: tints.peach, onPress: () => showComingSoon('Add expense') },
-    { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon, onPress: () => showComingSoon('Add plan') },
+    { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon, onPress: onAddPlan ?? (() => showComingSoon('Add plan')) },
   ];
   return (
     <View style={styles.row}>

@@ -7,6 +7,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '../../../components/PrimaryButton';
 import TripForm from '../../../components/TripForm';
 import { spacing, Theme } from '../../../constants/theme';
+import { useItinerary } from '../../../context/ItineraryContext';
 import { useTrips } from '../../../context/TripsContext';
 import { TripInput } from '../../../types/trip';
 import { confirmDestructive } from '../../../utils/confirm';
@@ -16,6 +17,7 @@ export default function EditTripScreen() {
   const styles = useStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getTripById, updateTrip, deleteTrip } = useTrips();
+  const { deleteItemsForTrip } = useItinerary();
   const trip = getTripById(id);
 
   if (!trip) {
@@ -38,9 +40,11 @@ export default function EditTripScreen() {
       `“${trip.name}” will be removed from this phone. This can’t be undone.`,
       'Delete',
       () => {
-        // Leave the screen first, so it never flashes "doesn't exist".
-        router.back();
+        // Leave the screens first, so they never flash "doesn't exist".
+        // dismissTo goes back to the Trips tab, past this screen and the trip page.
+        router.dismissTo('/trips');
         deleteTrip(trip.id);
+        deleteItemsForTrip(trip.id); // its plans go with it
       },
     );
   };

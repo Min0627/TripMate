@@ -42,7 +42,7 @@ export default function TripsScreen() {
         renderItem={({ item }) => (
           <TripCard
             trip={item}
-            onPress={() => router.push({ pathname: '/trips/[id]/edit', params: { id: item.id } })}
+            onPress={() => router.push({ pathname: '/trips/[id]', params: { id: item.id } })}
           />
         )}
         renderSectionHeader={({ section }) => (

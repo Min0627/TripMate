@@ -14,9 +14,11 @@ import PrimaryButton from '../../components/PrimaryButton';
 import QuickActions from '../../components/QuickActions';
 import TripPassCard from '../../components/TripPassCard';
 import { ISLAND_CLEARANCE, spacing, Theme } from '../../constants/theme';
+import { useItinerary } from '../../context/ItineraryContext';
 import { useProfile } from '../../context/ProfileContext';
 import { useTrips } from '../../context/TripsContext';
 import { getGreeting } from '../../utils/dates';
+import { getCurrentDayNumber, getItemsForDay } from '../../utils/itinerary';
 import { getDailyTagline } from '../../utils/taglines';
 import { getFeaturedTrip, getTripStatus } from '../../utils/trips';
 import { useStyles, useTheme } from '../../context/ThemeContext';
@@ -26,6 +28,7 @@ export default function DashboardScreen() {
   const { colors } = useTheme();
   const { profile } = useProfile();
   const { trips, isLoading } = useTrips();
+  const { items } = useItinerary();
 
   const greeting = profile.name === '' ? getGreeting() : `${getGreeting()}, ${profile.name}`;
   const featuredTrip = getFeaturedTrip(trips);
@@ -35,7 +38,7 @@ export default function DashboardScreen() {
   else if (getTripStatus(featuredTrip) === 'ongoing') heading = 'Your current trip';
 
   const openTrip = (id: string) => {
-    router.push({ pathname: '/trips/[id]/edit', params: { id } });
+    router.push({ pathname: '/trips/[id]', params: { id } });
   };
 
   return (
@@ -53,7 +56,7 @@ export default function DashboardScreen() {
           <ActivityIndicator color={colors.accent} style={styles.loader} />
         ) : featuredTrip ? (
           <>
-            {/* Tapping the boarding pass opens the trip so you can edit or delete it. */}
+            {/* Tapping the boarding pass opens the trip page. */}
             <BouncyPressable
               onPress={() => openTrip(featuredTrip.id)}
               accessibilityRole="button"
@@ -61,10 +64,27 @@ export default function DashboardScreen() {
             >
               <TripPassCard trip={featuredTrip} />
             </BouncyPressable>
-            <QuickActions />
-            {/* Expenses and itineraries arrive in later phases, so these start empty. */}
+            <QuickActions
+              onAddPlan={() =>
+                router.push({
+                  pathname: '/trips/[id]/plan',
+                  params: { id: featuredTrip.id, day: String(getCurrentDayNumber(featuredTrip)) },
+                })
+              }
+            />
+            {/* Expenses arrive in a later phase, so the budget starts empty. */}
             <BudgetCard trip={featuredTrip} expenses={[]} />
-            <ItineraryPreview dayNumber={1} items={[]} />
+            {/* Today's plans during the trip, or Day 1 before it starts. Tap to open the trip page. */}
+            <BouncyPressable
+              onPress={() => openTrip(featuredTrip.id)}
+              accessibilityRole="button"
+              accessibilityLabel="Open the full itinerary"
+            >
+              <ItineraryPreview
+                dayNumber={getCurrentDayNumber(featuredTrip)}
+                items={getItemsForDay(items, featuredTrip.id, getCurrentDayNumber(featuredTrip))}
+              />
+            </BouncyPressable>
           </>
         ) : (
           <EmptyTripCard

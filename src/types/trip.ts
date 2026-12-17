@@ -37,4 +37,8 @@ export interface ItineraryItem {
   time: string; // 24-hour time, e.g. "09:30"
   title: string;
   location: string;
+  note: string; // optional extra detail ("" when empty)
 }
+
+// What the user fills in on the plan form. The app adds `id` itself.
+export type ItineraryItemInput = Omit<ItineraryItem, 'id'>;

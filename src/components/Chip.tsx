@@ -2,8 +2,9 @@
 
 import { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import BouncyPressable from './BouncyPressable';
+import { useStyles } from '../context/ThemeContext';
 
 interface ChipProps {
   selected: boolean;
@@ -13,12 +14,13 @@ interface ChipProps {
 }
 
 export default function Chip({ selected, onPress, accessibilityLabel, children }: ChipProps) {
+  const styles = useStyles(createStyles);
   return (
     <BouncyPressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected }}
+      aria-selected={selected}
       style={[styles.chip, selected && styles.selected]}
     >
       {children}
@@ -26,7 +28,7 @@ export default function Chip({ selected, onPress, accessibilityLabel, children }
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   chip: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -38,7 +40,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   selected: {
-    borderColor: colors.dusk,
+    borderColor: colors.accent,
     backgroundColor: colors.lilac,
   },
 });

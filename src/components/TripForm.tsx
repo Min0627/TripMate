@@ -4,13 +4,14 @@
 import { ReactNode, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CURRENCIES } from '../constants/currencies';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import { useProfile } from '../context/ProfileContext';
 import { TripInput } from '../types/trip';
 import { addDays, parseDateString, toDateString, tripLengthInDays } from '../utils/dates';
 import Chip from './Chip';
 import DateField from './DateField';
 import PrimaryButton from './PrimaryButton';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 const EMOJI_OPTIONS = ['✈️', '🏖️', '🏔️', '🏙️', '🚗', '🍜', '🕌', '🎒'];
 const MAX_TEXT_LENGTH = 40;
@@ -25,6 +26,8 @@ interface TripFormProps {
 }
 
 export default function TripForm({ initialValues, submitLabel, onSubmit, footer }: TripFormProps) {
+  const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   const { profile } = useProfile();
 
   const [name, setName] = useState(initialValues?.name ?? '');
@@ -169,7 +172,7 @@ export default function TripForm({ initialValues, submitLabel, onSubmit, footer 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xl,
@@ -211,7 +214,7 @@ const styles = StyleSheet.create({
   length: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.dusk,
+    color: colors.accent,
     paddingVertical: spacing.sm,
   },
   chipRow: {
@@ -228,7 +231,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   chipTextSelected: {
-    color: colors.dusk,
+    color: colors.accent,
   },
   actions: {
     marginTop: spacing.xl,

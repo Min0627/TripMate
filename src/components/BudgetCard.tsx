@@ -9,10 +9,11 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { colors, spacing } from '../constants/theme';
+import { spacing, Theme } from '../constants/theme';
 import { Expense, Trip } from '../types/trip';
 import { formatMoney } from '../utils/money';
 import Card from './Card';
+import { useStyles } from '../context/ThemeContext';
 
 interface BudgetCardProps {
   trip: Trip;
@@ -20,6 +21,7 @@ interface BudgetCardProps {
 }
 
 export default function BudgetCard({ trip, expenses }: BudgetCardProps) {
+  const styles = useStyles(createStyles);
   const spent = expenses.reduce((total, expense) => total + expense.amount, 0);
   const remaining = trip.budget - spent;
   const isOverBudget = remaining < 0;
@@ -72,7 +74,7 @@ export default function BudgetCard({ trip, expenses }: BudgetCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   noBudget: {
     fontSize: 14,
     color: colors.muted,
@@ -123,6 +125,6 @@ const styles = StyleSheet.create({
   percent: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.dusk,
+    color: colors.accent,
   },
 });

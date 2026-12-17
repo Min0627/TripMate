@@ -2,7 +2,8 @@
 // "pointerEvents none" means they never block taps.
 
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../constants/theme';
+import { Theme } from '../constants/theme';
+import { useStyles } from '../context/ThemeContext';
 
 interface BackdropProps {
   // Pushes the blobs down. Screens with a header bar use this so the blobs aren't cut off by it.
@@ -10,6 +11,7 @@ interface BackdropProps {
 }
 
 export default function Backdrop({ offsetTop = 0 }: BackdropProps) {
+  const styles = useStyles(createStyles);
   return (
     <View style={[StyleSheet.absoluteFill, { top: offsetTop }]} pointerEvents="none">
       <View style={[styles.blob, styles.peach]} />
@@ -18,7 +20,7 @@ export default function Backdrop({ offsetTop = 0 }: BackdropProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   blob: {
     position: 'absolute',
     borderRadius: 999,

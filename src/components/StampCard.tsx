@@ -5,12 +5,11 @@
 
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { fonts, passport } from '../constants/theme';
+import { fonts, Theme } from '../constants/theme';
 import { Trip } from '../types/trip';
 import { daysUntil, parseDateString } from '../utils/dates';
 import { getCity, getCountry } from '../utils/passport';
-
-const INKS = [passport.stampBurgundy, passport.stampNavy, passport.stampGreen];
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 // Turns the trip id into a number, so the same trip always gets the same stamp look.
 function hashOf(id: string): number {
@@ -31,8 +30,11 @@ interface StampCardProps {
 }
 
 export default function StampCard({ trip, index }: StampCardProps) {
+  const styles = useStyles(createStyles);
   const hash = hashOf(trip.id);
-  const ink = INKS[hash % INKS.length];
+  const { passport } = useTheme();
+  const inks = [passport.stampBurgundy, passport.stampNavy, passport.stampGreen];
+  const ink = inks[hash % inks.length];
   const isRound = hash % 2 === 0;
   const tilt = ((hash % 13) - 6) * 1.4; // between about -8 and +8 degrees
   const city = getCity(trip.destination);
@@ -76,6 +78,7 @@ export default function StampCard({ trip, index }: StampCardProps) {
 
 // A faded, dashed outline: "your stamp lands here when this trip begins".
 export function GhostStamp({ trip }: { trip: Trip }) {
+  const styles = useStyles(createStyles);
   const days = daysUntil(parseDateString(trip.startDate));
   return (
     <View style={styles.ghost}>
@@ -86,7 +89,7 @@ export function GhostStamp({ trip }: { trip: Trip }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ passport }: Theme) => StyleSheet.create({
   round: {
     width: 132,
     height: 132,

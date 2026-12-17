@@ -7,7 +7,8 @@
 
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { colors } from '../constants/theme';
+import { Theme } from '../constants/theme';
+import { useStyles } from '../context/ThemeContext';
 
 interface CityBackdropProps {
   destination: string;
@@ -22,10 +23,8 @@ export default function CityBackdrop({ destination }: CityBackdropProps) {
 
 // ---------- Tokyo ----------
 
-const FUJI = '#7D6FE3'; // the mountain, lighter than the card so it feels far away
-const SNOW = '#EDE8FF';
-const BUILDING = '#3B2C9B'; // darker than the card so buildings feel close
-const TOWER = '#FFE2D6';
+// The skyline colors come from the theme: duskLight (mountain, lighter than the card so it feels
+// far away), snow, duskDark (buildings, darker so they feel close) and tower.
 const SKYLINE_WIDTH = 192;
 const SKYLINE_HEIGHT = 110;
 
@@ -63,6 +62,7 @@ function platformWidth(height: number): number {
 
 // Little lit windows. Which ones glow follows a fixed pattern, so it looks the same every time.
 function Windows({ width, height }: { width: number; height: number }) {
+  const styles = useStyles(createStyles);
   const columns = Math.floor((width - 4) / 6);
   const rows = Math.floor((height - 6) / 9);
   const lit = [];
@@ -82,6 +82,7 @@ function Windows({ width, height }: { width: number; height: number }) {
 }
 
 function TokyoSkyline() {
+  const styles = useStyles(createStyles);
   return (
     // Fades in a moment after the card lands. "pointerEvents none" = never blocks taps.
     <Animated.View
@@ -124,7 +125,7 @@ function TokyoSkyline() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   skyline: {
     position: 'absolute',
     right: 0,
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 80,
     borderRightWidth: 80,
     borderBottomWidth: 70,
-    borderBottomColor: FUJI,
+    borderBottomColor: colors.duskLight,
   },
   snow: {
     left: 18 + 80 - 27,
@@ -155,12 +156,12 @@ const styles = StyleSheet.create({
     borderLeftWidth: 27,
     borderRightWidth: 27,
     borderBottomWidth: 24,
-    borderBottomColor: SNOW,
+    borderBottomColor: colors.snow,
   },
   building: {
     position: 'absolute',
     bottom: 0,
-    backgroundColor: BUILDING,
+    backgroundColor: colors.duskDark,
     borderTopLeftRadius: 2,
     borderTopRightRadius: 2,
   },
@@ -176,13 +177,13 @@ const styles = StyleSheet.create({
     bottom: TOWER_HEIGHT / 2 - LEG_LENGTH / 2,
     width: LEG_WIDTH,
     height: LEG_LENGTH,
-    backgroundColor: TOWER,
+    backgroundColor: colors.tower,
   },
   platform: {
     position: 'absolute',
     height: 4,
     borderRadius: 1,
-    backgroundColor: TOWER,
+    backgroundColor: colors.tower,
   },
   antenna: {
     position: 'absolute',
@@ -190,6 +191,6 @@ const styles = StyleSheet.create({
     bottom: TOWER_HEIGHT,
     width: 2,
     height: 14,
-    backgroundColor: TOWER,
+    backgroundColor: colors.tower,
   },
 });

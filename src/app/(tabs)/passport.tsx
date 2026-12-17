@@ -8,12 +8,14 @@ import Backdrop from '../../components/Backdrop';
 import PassportCover from '../../components/PassportCover';
 import PrimaryButton from '../../components/PrimaryButton';
 import StampCard, { GhostStamp } from '../../components/StampCard';
-import { colors, fonts, ISLAND_CLEARANCE, passport, radius, spacing } from '../../constants/theme';
+import { fonts, ISLAND_CLEARANCE, radius, spacing, Theme } from '../../constants/theme';
 import { useProfile } from '../../context/ProfileContext';
 import { useTrips } from '../../context/TripsContext';
 import { getPassportData } from '../../utils/passport';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 function Stat({ value, label }: { value: number; label: string }) {
+  const styles = useStyles(createStyles);
   return (
     <View style={styles.stat}>
       <Text style={styles.statValue}>{value}</Text>
@@ -23,6 +25,8 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 export default function PassportScreen() {
+  const styles = useStyles(createStyles);
+  const { passport } = useTheme();
   const { profile } = useProfile();
   const { trips, isLoading } = useTrips();
   const { stamps, pending, daysTraveled, places } = getPassportData(trips);
@@ -80,7 +84,7 @@ export default function PassportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors, passport }: Theme) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
@@ -104,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: passport.paperLine,
+    borderColor: colors.line,
   },
   stat: {
     flex: 1,
@@ -114,13 +118,13 @@ const styles = StyleSheet.create({
     fontFamily: fonts.serif,
     fontSize: 28,
     fontWeight: '700',
-    color: passport.burgundy,
+    color: passport.accentText,
   },
   statLabel: {
     fontFamily: fonts.serif,
     fontSize: 11,
     letterSpacing: 2.5,
-    color: passport.inkMuted,
+    color: colors.muted,
     marginTop: 2,
   },
   statDivider: {

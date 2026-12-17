@@ -1,25 +1,27 @@
 // One row in the "All trips" list.
 
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import { Trip } from '../types/trip';
 import { formatShortDate, parseDateString } from '../utils/dates';
 import { getStatusLabel, getTripStatus, TripStatus } from '../utils/trips';
 import BouncyPressable from './BouncyPressable';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface TripCardProps {
   trip: Trip;
   onPress: () => void;
 }
 
-// Colors for the little status pill: coming up, happening now, finished.
-const PILL: Record<TripStatus, { background: string; text: string }> = {
-  upcoming: { background: colors.lilac, text: colors.dusk },
-  ongoing: { background: '#CFF5E3', text: '#14684A' },
-  past: { background: colors.line, text: colors.muted },
-};
-
 export default function TripCard({ trip, onPress }: TripCardProps) {
+  const styles = useStyles(createStyles);
+  const { colors } = useTheme();
+  // Colors for the little status pill: coming up, happening now, finished.
+  const PILL: Record<TripStatus, { background: string; text: string }> = {
+    upcoming: { background: colors.lilac, text: colors.accent },
+    ongoing: { background: colors.successBg, text: colors.successText },
+    past: { background: colors.line, text: colors.muted },
+  };
   const status = getTripStatus(trip);
   const pill = PILL[status];
   const dates = `${formatShortDate(parseDateString(trip.startDate))} to ${formatShortDate(
@@ -48,7 +50,7 @@ export default function TripCard({ trip, onPress }: TripCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',

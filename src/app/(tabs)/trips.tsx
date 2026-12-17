@@ -6,11 +6,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Backdrop from '../../components/Backdrop';
 import PrimaryButton from '../../components/PrimaryButton';
 import TripCard from '../../components/TripCard';
-import { colors, ISLAND_CLEARANCE, spacing } from '../../constants/theme';
+import { ISLAND_CLEARANCE, spacing, Theme } from '../../constants/theme';
 import { useTrips } from '../../context/TripsContext';
 import { getTripStatus, sortByStartDate } from '../../utils/trips';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 export default function TripsScreen() {
+  const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   const { trips, isLoading } = useTrips();
 
   const sorted = sortByStartDate(trips);
@@ -24,7 +27,7 @@ export default function TripsScreen() {
   ].filter((section) => section.data.length > 0);
 
   if (isLoading) {
-    return <ActivityIndicator color={colors.dusk} style={styles.loader} />;
+    return <ActivityIndicator color={colors.accent} style={styles.loader} />;
   }
 
   return (
@@ -59,7 +62,7 @@ export default function TripsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,

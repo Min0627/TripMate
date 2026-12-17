@@ -3,9 +3,10 @@
 
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import FlightPath from './FlightPath';
 import PrimaryButton from './PrimaryButton';
+import { useStyles } from '../context/ThemeContext';
 
 interface EmptyTripCardProps {
   title: string;
@@ -14,6 +15,7 @@ interface EmptyTripCardProps {
 }
 
 export default function EmptyTripCard({ title, subtitle, onPlanTrip }: EmptyTripCardProps) {
+  const styles = useStyles(createStyles);
   return (
     <Animated.View entering={FadeInDown.springify().damping(13).stiffness(110)} style={styles.card}>
       <View style={[styles.blob, styles.blobCoral]} pointerEvents="none" />
@@ -30,7 +32,7 @@ export default function EmptyTripCard({ title, subtitle, onPlanTrip }: EmptyTrip
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   card: {
     backgroundColor: colors.dusk,
     borderRadius: radius.xl,

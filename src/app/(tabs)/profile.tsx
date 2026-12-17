@@ -10,14 +10,18 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import Backdrop from '../../components/Backdrop';
 import Chip from '../../components/Chip';
 import PrimaryButton from '../../components/PrimaryButton';
+import ThemePicker from '../../components/ThemePicker';
 import { CURRENCIES } from '../../constants/currencies';
-import { colors, ISLAND_CLEARANCE, radius, spacing } from '../../constants/theme';
+import { ISLAND_CLEARANCE, radius, spacing, Theme } from '../../constants/theme';
 import { useProfile } from '../../context/ProfileContext';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 const AVATARS = ['😎', '🧑‍🚀', '🦊', '🐼', '🐙', '🌴', '🦋', '🍜', '🎒', '🌈', '🐳', '🦄'];
 const MAX_NAME_LENGTH = 30;
 
 export default function ProfileScreen() {
+  const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   const { profile, updateProfile } = useProfile();
 
   // The form keeps its own copy until the user taps "Save profile".
@@ -99,6 +103,10 @@ export default function ProfileScreen() {
           ))}
         </View>
 
+        <Text style={styles.label}>Theme</Text>
+        <Text style={styles.hint}>Changes the colors of the whole app, straight away.</Text>
+        <ThemePicker />
+
         <View style={styles.actions}>
           <PrimaryButton label="Save profile" onPress={handleSave} />
         </View>
@@ -115,7 +123,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -187,7 +195,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   chipTextSelected: {
-    color: colors.dusk,
+    color: colors.accent,
   },
   input: {
     backgroundColor: colors.surface,
@@ -204,7 +212,7 @@ const styles = StyleSheet.create({
   },
   note: {
     marginTop: spacing.lg,
-    backgroundColor: 'rgba(205, 191, 250, 0.35)',
+    backgroundColor: colors.soft,
     borderRadius: radius.lg,
     padding: spacing.md,
   },

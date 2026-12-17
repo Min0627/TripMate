@@ -4,9 +4,10 @@
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import { formatLongDate } from '../utils/dates';
 import BouncyPressable from './BouncyPressable';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface DateFieldProps {
   label: string;
@@ -16,6 +17,8 @@ interface DateFieldProps {
 }
 
 export default function DateField({ label, value, onChange, minimumDate }: DateFieldProps) {
+  const styles = useStyles(createStyles);
+  const { theme, colors } = useTheme();
   const [showDialog, setShowDialog] = useState(false);
 
   return (
@@ -29,7 +32,8 @@ export default function DateField({ label, value, onChange, minimumDate }: DateF
           mode="date"
           display="compact"
           minimumDate={minimumDate}
-          accentColor={colors.dusk}
+          accentColor={colors.accent}
+          themeVariant={theme.isDark ? 'dark' : 'light'}
           onValueChange={(_event, date) => onChange(date)}
         />
       ) : (
@@ -51,7 +55,8 @@ export default function DateField({ label, value, onChange, minimumDate }: DateF
               mode="date"
               presentation="dialog"
               minimumDate={minimumDate}
-              accentColor={colors.dusk}
+              accentColor={colors.accent}
+              themeVariant={theme.isDark ? 'dark' : 'light'}
               onValueChange={(_event, date) => {
                 setShowDialog(false);
                 onChange(date);
@@ -65,7 +70,7 @@ export default function DateField({ label, value, onChange, minimumDate }: DateF
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -86,6 +91,6 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.dusk,
+    color: colors.accent,
   },
 });

@@ -14,12 +14,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useEffect } from 'react';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import { useCountUp } from '../hooks/useCountUp';
 import { Trip } from '../types/trip';
 import CityBackdrop from './CityBackdrop';
 import FlightPath from './FlightPath';
 import { daysUntil, formatShortDate, parseDateString } from '../utils/dates';
+import { useStyles } from '../context/ThemeContext';
 
 interface TripPassCardProps {
   trip: Trip;
@@ -42,6 +43,7 @@ function getCountdown(trip: Trip): Countdown {
 }
 
 export default function TripPassCard({ trip }: TripPassCardProps) {
+  const styles = useStyles(createStyles);
   const countdown = getCountdown(trip);
   const counted = useCountUp(countdown.number ?? 0);
   const reduceMotion = useReducedMotion();
@@ -97,7 +99,7 @@ export default function TripPassCard({ trip }: TripPassCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   pass: {
     backgroundColor: colors.dusk,
     borderRadius: radius.xl,

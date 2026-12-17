@@ -4,8 +4,9 @@
 
 import { router } from 'expo-router';
 import { Alert, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, tints } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import BouncyPressable from './BouncyPressable';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface QuickAction {
   label: string;
@@ -18,16 +19,17 @@ const showComingSoon = (label: string) => {
   Alert.alert(label, 'This feature is coming soon.');
 };
 
-const ACTIONS: QuickAction[] = [
-  { label: 'New trip', emoji: '🧳', tint: tints.mint, onPress: () => router.push('/trips/new') },
-  { label: 'Add expense', emoji: '💸', tint: tints.peach, onPress: () => showComingSoon('Add expense') },
-  { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon, onPress: () => showComingSoon('Add plan') },
-];
-
 export default function QuickActions() {
+  const styles = useStyles(createStyles);
+  const { tints } = useTheme();
+  const actions: QuickAction[] = [
+    { label: 'New trip', emoji: '🧳', tint: tints.mint, onPress: () => router.push('/trips/new') },
+    { label: 'Add expense', emoji: '💸', tint: tints.peach, onPress: () => showComingSoon('Add expense') },
+    { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon, onPress: () => showComingSoon('Add plan') },
+  ];
   return (
     <View style={styles.row}>
-      {ACTIONS.map((action) => (
+      {actions.map((action) => (
         <BouncyPressable
           key={action.label}
           onPress={action.onPress}
@@ -43,7 +45,7 @@ export default function QuickActions() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: spacing.sm,

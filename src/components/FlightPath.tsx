@@ -18,7 +18,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { colors } from '../constants/theme';
+import { Theme } from '../constants/theme';
+import { useStyles } from '../context/ThemeContext';
 
 const DOT_COUNT = 20;
 const DOT_SIZE = 5;
@@ -57,6 +58,7 @@ function pointAt(t: number, width: number): PathPoint {
 }
 
 export default function FlightPath() {
+  const styles = useStyles(createStyles);
   const [width, setWidth] = useState(0); // used to place the dots
   const widthValue = useSharedValue(0); // the same width, readable by the animation
   const progress = useSharedValue(0); // 0 = plane at the right end, 1 = at the left end
@@ -123,7 +125,7 @@ export default function FlightPath() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   path: {
     height: PATH_HEIGHT,
   },

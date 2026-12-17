@@ -13,14 +13,17 @@ import ItineraryPreview from '../../components/ItineraryPreview';
 import PrimaryButton from '../../components/PrimaryButton';
 import QuickActions from '../../components/QuickActions';
 import TripPassCard from '../../components/TripPassCard';
-import { colors, ISLAND_CLEARANCE, spacing } from '../../constants/theme';
+import { ISLAND_CLEARANCE, spacing, Theme } from '../../constants/theme';
 import { useProfile } from '../../context/ProfileContext';
 import { useTrips } from '../../context/TripsContext';
 import { getGreeting } from '../../utils/dates';
 import { getDailyTagline } from '../../utils/taglines';
 import { getFeaturedTrip, getTripStatus } from '../../utils/trips';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 
 export default function DashboardScreen() {
+  const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   const { profile } = useProfile();
   const { trips, isLoading } = useTrips();
 
@@ -47,7 +50,7 @@ export default function DashboardScreen() {
         </View>
 
         {isLoading ? (
-          <ActivityIndicator color={colors.dusk} style={styles.loader} />
+          <ActivityIndicator color={colors.accent} style={styles.loader} />
         ) : featuredTrip ? (
           <>
             {/* Tapping the boarding pass opens the trip so you can edit or delete it. */}
@@ -87,7 +90,7 @@ export default function DashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,

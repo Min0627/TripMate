@@ -2,8 +2,9 @@
 // primary = filled, secondary = outlined, danger = outlined in red (for deleting).
 
 import { StyleSheet, Text } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
 import BouncyPressable from './BouncyPressable';
+import { useStyles } from '../context/ThemeContext';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
@@ -14,6 +15,7 @@ interface PrimaryButtonProps {
 }
 
 export default function PrimaryButton({ label, onPress, variant = 'primary' }: PrimaryButtonProps) {
+  const styles = useStyles(createStyles);
   return (
     <BouncyPressable
       onPress={onPress}
@@ -25,7 +27,7 @@ export default function PrimaryButton({ label, onPress, variant = 'primary' }: P
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   base: {
     borderRadius: radius.lg,
     paddingVertical: 16,
@@ -53,7 +55,7 @@ const styles = StyleSheet.create({
     color: colors.onDusk,
   },
   secondaryLabel: {
-    color: colors.dusk,
+    color: colors.accent,
   },
   dangerLabel: {
     color: colors.berry,

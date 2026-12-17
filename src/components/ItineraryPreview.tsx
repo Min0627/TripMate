@@ -2,18 +2,20 @@
 // Each stop gets its own color from the dreamy palette.
 
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing } from '../constants/theme';
+import { spacing, Theme } from '../constants/theme';
 import { ItineraryItem } from '../types/trip';
 import Card from './Card';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface ItineraryPreviewProps {
   dayNumber: number;
   items: ItineraryItem[];
 }
 
-const STOP_COLORS = [colors.coral, colors.lagoon, colors.lilac, colors.sun];
-
 export default function ItineraryPreview({ dayNumber, items }: ItineraryPreviewProps) {
+  const styles = useStyles(createStyles);
+  const { colors } = useTheme();
+  const STOP_COLORS = [colors.coral, colors.lagoon, colors.lilac, colors.sun];
   const dayItems = items.filter((item) => item.dayNumber === dayNumber);
 
   return (
@@ -44,7 +46,7 @@ export default function ItineraryPreview({ dayNumber, items }: ItineraryPreviewP
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   row: {
     flexDirection: 'row',
   },
@@ -52,7 +54,7 @@ const styles = StyleSheet.create({
     width: 50,
     fontSize: 14,
     fontWeight: '700',
-    color: colors.dusk,
+    color: colors.accent,
   },
   rail: {
     width: 22,

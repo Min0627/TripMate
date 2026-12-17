@@ -13,7 +13,8 @@ import Animated, {
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
-import { fonts, passport, radius, spacing } from '../constants/theme';
+import { fonts, radius, spacing, Theme } from '../constants/theme';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface PassportCoverProps {
   holder: string; // the name printed on the cover
@@ -21,6 +22,8 @@ interface PassportCoverProps {
 }
 
 export default function PassportCover({ holder, since }: PassportCoverProps) {
+  const styles = useStyles(createStyles);
+  const { passport } = useTheme();
   const reduceMotion = useReducedMotion();
   const width = useSharedValue(0);
   const sweep = useSharedValue(0); // 0 = band off the left edge, 1 = off the right edge
@@ -65,7 +68,7 @@ export default function PassportCover({ holder, since }: PassportCoverProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ passport }: Theme) => StyleSheet.create({
   cover: {
     backgroundColor: passport.burgundy,
     borderRadius: radius.lg,

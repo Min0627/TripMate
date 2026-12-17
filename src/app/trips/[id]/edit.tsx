@@ -6,12 +6,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '../../../components/PrimaryButton';
 import TripForm from '../../../components/TripForm';
-import { colors, spacing } from '../../../constants/theme';
+import { spacing, Theme } from '../../../constants/theme';
 import { useTrips } from '../../../context/TripsContext';
 import { TripInput } from '../../../types/trip';
 import { confirmDestructive } from '../../../utils/confirm';
+import { useStyles } from '../../../context/ThemeContext';
 
 export default function EditTripScreen() {
+  const styles = useStyles(createStyles);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getTripById, updateTrip, deleteTrip } = useTrips();
   const trip = getTripById(id);
@@ -53,7 +55,7 @@ export default function EditTripScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   missing: {
     flex: 1,
     justifyContent: 'center',

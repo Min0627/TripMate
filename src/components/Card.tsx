@@ -2,7 +2,8 @@
 
 import { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { radius, spacing, Theme } from '../constants/theme';
+import { useStyles } from '../context/ThemeContext';
 
 interface CardProps {
   title: string;
@@ -10,6 +11,7 @@ interface CardProps {
 }
 
 export default function Card({ title, children }: CardProps) {
+  const styles = useStyles(createStyles);
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{title}</Text>
@@ -18,7 +20,7 @@ export default function Card({ title, children }: CardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ colors }: Theme) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,

@@ -10,11 +10,13 @@ import { ComponentRef, Ref } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, ViewProps } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts, passport } from '../constants/theme';
+import { fonts, Theme } from '../constants/theme';
+import { useStyles, useTheme } from '../context/ThemeContext';
 
 // ---------- The pill ----------
 
 export function IslandTabList({ children }: ViewProps) {
+  const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
   return (
     // This outer box only positions the pill. "box-none" lets touches pass through the
@@ -37,6 +39,8 @@ type IslandButtonProps = TabTriggerSlotProps & {
 };
 
 export function IslandButton({ label, icon, avatar, isFocused, ref, children: _children, ...props }: IslandButtonProps) {
+  const styles = useStyles(createStyles);
+  const { passport } = useTheme();
   return (
     // "layout" makes the other buttons glide aside smoothly when this one grows or shrinks.
     <Animated.View
@@ -79,7 +83,7 @@ export function IslandButton({ label, icon, avatar, isFocused, ref, children: _c
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = ({ passport }: Theme) => StyleSheet.create({
   floor: {
     position: 'absolute',
     left: 0,

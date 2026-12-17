@@ -1,6 +1,14 @@
-// Shows how much of the trip budget is spent, with a progress bar.
+// Shows how much of the trip budget is spent, with a bar that fills up smoothly.
 
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 import { colors, spacing } from '../constants/theme';
 import { Expense, Trip } from '../types/trip';
 import { formatMoney } from '../utils/money';
@@ -18,7 +26,17 @@ export default function BudgetCard({ trip, expenses }: BudgetCardProps) {
 
   // Guard against dividing by zero if a trip has no budget yet.
   const percentUsed = trip.budget > 0 ? (spent / trip.budget) * 100 : 0;
-  const barWidth = Math.min(percentUsed, 100);
+  const barPercent = Math.min(percentUsed, 100);
+
+  // The bar starts empty, then glides to its real width shortly after the card appears.
+  const fill = useSharedValue(0);
+  useEffect(() => {
+    fill.set(withDelay(350, withTiming(barPercent, { duration: 900, easing: Easing.out(Easing.cubic) })));
+  }, [fill, barPercent]);
+
+  const fillStyle = useAnimatedStyle(() => ({
+    width: `${fill.get()}%`,
+  }));
 
   return (
     <Card title="Budget">
@@ -28,20 +46,17 @@ export default function BudgetCard({ trip, expenses }: BudgetCardProps) {
       </View>
 
       <View style={styles.track}>
-        <View
-          style={[
-            styles.fill,
-            { width: `${barWidth}%` },
-            isOverBudget && styles.fillOver,
-          ]}
-        />
+        <Animated.View style={[styles.fill, isOverBudget && styles.fillOver, fillStyle]} />
       </View>
 
-      <Text style={[styles.remaining, isOverBudget && styles.overText]}>
-        {isOverBudget
-          ? `${formatMoney(Math.abs(remaining), trip.currency)} over budget`
-          : `${formatMoney(remaining, trip.currency)} left to spend`}
-      </Text>
+      <View style={styles.footer}>
+        <Text style={[styles.remaining, isOverBudget && styles.overText]}>
+          {isOverBudget
+            ? `${formatMoney(Math.abs(remaining), trip.currency)} over budget`
+            : `${formatMoney(remaining, trip.currency)} left to spend`}
+        </Text>
+        <Text style={styles.percent}>{Math.round(percentUsed)}% used</Text>
+      </View>
     </Card>
   );
 }
@@ -53,34 +68,45 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   spent: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '800',
     color: colors.ink,
+    letterSpacing: -0.5,
   },
   total: {
     fontSize: 15,
     color: colors.muted,
   },
   track: {
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.oceanSoft,
+    height: 14,
+    borderRadius: 7,
+    backgroundColor: colors.line,
     marginVertical: spacing.sm,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    backgroundColor: colors.ocean,
+    borderRadius: 7,
+    backgroundColor: colors.lagoon,
   },
   fillOver: {
-    backgroundColor: colors.danger,
+    backgroundColor: colors.berry,
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
   remaining: {
     fontSize: 14,
     color: colors.muted,
   },
   overText: {
-    color: colors.danger,
-    fontWeight: '600',
+    color: colors.berry,
+    fontWeight: '700',
+  },
+  percent: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.dusk,
   },
 });

@@ -1,18 +1,21 @@
-// Shortcut buttons. They only show a "coming soon" message until we build each feature.
+// Three colorful shortcut buttons that bounce when pressed.
+// They only show a "coming soon" message until we build each feature.
 // Emoji are used as icons, so we don't need an extra icon library.
 
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing } from '../constants/theme';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import { colors, radius, spacing, tints } from '../constants/theme';
+import BouncyPressable from './BouncyPressable';
 
 interface QuickAction {
   label: string;
   emoji: string;
+  tint: string;
 }
 
 const ACTIONS: QuickAction[] = [
-  { label: 'New trip', emoji: '🧳' },
-  { label: 'Add expense', emoji: '💸' },
-  { label: 'Add plan', emoji: '🗓️' },
+  { label: 'New trip', emoji: '🧳', tint: tints.mint },
+  { label: 'Add expense', emoji: '💸', tint: tints.peach },
+  { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon },
 ];
 
 export default function QuickActions() {
@@ -23,16 +26,16 @@ export default function QuickActions() {
   return (
     <View style={styles.row}>
       {ACTIONS.map((action) => (
-        <Pressable
+        <BouncyPressable
           key={action.label}
           onPress={() => handlePress(action.label)}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          style={[styles.button, { backgroundColor: action.tint }]}
           accessibilityRole="button"
           accessibilityLabel={action.label}
         >
           <Text style={styles.emoji}>{action.emoji}</Text>
           <Text style={styles.label}>{action.label}</Text>
-        </Pressable>
+        </BouncyPressable>
       ))}
     </View>
   );
@@ -47,19 +50,15 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     paddingVertical: spacing.md,
   },
-  pressed: {
-    opacity: 0.6,
-  },
   emoji: {
-    fontSize: 24,
+    fontSize: 28,
   },
   label: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
     color: colors.ink,
     marginTop: spacing.xs,
   },

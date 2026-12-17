@@ -1,44 +1,81 @@
-// The hero of the dashboard: your next trip, styled like a boarding pass.
+// The hero of the dashboard: your next trip, styled like a dreamy boarding pass.
+// It drops in when the screen opens, the emoji floats, a plane flies along the arc,
+// and the countdown rolls up. Trips to Tokyo also get a little skyline.
 
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  Easing,
+  FadeInDown,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { useEffect } from 'react';
 import { colors, radius, spacing } from '../constants/theme';
+import { useCountUp } from '../hooks/useCountUp';
 import { Trip } from '../types/trip';
+import CityBackdrop from './CityBackdrop';
+import FlightPath from './FlightPath';
 import { daysUntil, formatShortDate } from '../utils/dates';
 
 interface TripPassCardProps {
   trip: Trip;
 }
 
-// Turns the trip dates into a friendly status. Pure function = easy to test.
-function getCountdown(trip: Trip): { value: string; label: string } {
-  const days = daysUntil(trip.startDate);
-  if (days > 1) return { value: String(days), label: 'days to go' };
-  if (days === 1) return { value: '1', label: 'day to go' };
-  if (days === 0) return { value: 'Today', label: 'you fly out' };
-  if (daysUntil(trip.endDate) >= 0) return { value: 'Now', label: 'trip in progress' };
-  return { value: 'Done', label: 'welcome home' };
+interface Countdown {
+  number?: number; // set when we can count up, e.g. 12
+  text: string; // used when there is no number, e.g. "Today"
+  label: string;
 }
 
-const PERFORATION_DOTS = 18;
+// Turns the trip dates into a friendly status. Pure function = easy to test.
+function getCountdown(trip: Trip): Countdown {
+  const days = daysUntil(trip.startDate);
+  if (days > 1) return { number: days, text: String(days), label: 'days to go' };
+  if (days === 1) return { number: 1, text: '1', label: 'day to go' };
+  if (days === 0) return { text: 'Today', label: 'you fly out' };
+  if (daysUntil(trip.endDate) >= 0) return { text: 'Now', label: 'trip in progress' };
+  return { text: 'Done', label: 'welcome home' };
+}
 
 export default function TripPassCard({ trip }: TripPassCardProps) {
   const countdown = getCountdown(trip);
+  const counted = useCountUp(countdown.number ?? 0);
+  const reduceMotion = useReducedMotion();
+
+  // The emoji bobs up and down forever, very gently.
+  const lift = useSharedValue(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    const glide = { duration: 1800, easing: Easing.inOut(Easing.sin) };
+    lift.set(withRepeat(withSequence(withTiming(-9, glide), withTiming(0, glide)), -1));
+  }, [lift, reduceMotion]);
+
+  const floatStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: lift.get() }, { rotate: `${lift.get() * -0.6}deg` }],
+  }));
 
   return (
-    <View style={styles.pass}>
+    // FadeInDown: slides down into place with a springy settle, once, when the card appears.
+    <Animated.View entering={FadeInDown.springify().damping(13).stiffness(110)} style={styles.pass}>
+      {/* Decorative color blobs, kept to the edges so text stays easy to read. */}
+      <View style={[styles.blob, styles.blobCoral]} pointerEvents="none" />
+      <View style={[styles.blob, styles.blobLagoon]} pointerEvents="none" />
+      <View style={[styles.blob, styles.blobPeach]} pointerEvents="none" />
+
       <View style={styles.top}>
-        <Text style={styles.emoji}>{trip.emoji}</Text>
+        {/* Drawn first so the text sits on top of it. Only shows for cities we have a skyline for. */}
+        <CityBackdrop destination={trip.destination} />
+        <Animated.Text style={[styles.emoji, floatStyle]}>{trip.emoji}</Animated.Text>
         <Text style={styles.destination}>{trip.destination}</Text>
         <Text style={styles.tripName}>{trip.name}</Text>
       </View>
 
-      {/* Dotted "tear line". A row of dots is used because dashed borders
-          on a single side do not render on iOS. */}
-      <View style={styles.perforation}>
-        {Array.from({ length: PERFORATION_DOTS }, (_, i) => (
-          <View key={i} style={styles.dot} />
-        ))}
-      </View>
+      {/* The tear line, bent into a flight arc with a plane flying along it. */}
+      <FlightPath />
 
       <View style={styles.bottom}>
         <View>
@@ -50,50 +87,70 @@ export default function TripPassCard({ trip }: TripPassCardProps) {
           <Text style={styles.metaValue}>{formatShortDate(trip.endDate)}</Text>
         </View>
         <View style={styles.countdown}>
-          <Text style={styles.countdownValue}>{countdown.value}</Text>
+          <Text style={styles.countdownValue}>
+            {countdown.number !== undefined ? counted : countdown.text}
+          </Text>
           <Text style={styles.countdownLabel}>{countdown.label}</Text>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   pass: {
-    backgroundColor: colors.ocean,
-    borderRadius: radius.lg,
+    backgroundColor: colors.dusk,
+    borderRadius: radius.xl,
     marginBottom: spacing.lg,
-    overflow: 'hidden',
+    overflow: 'hidden', // clips the blobs to the card's rounded corners
+  },
+  blob: {
+    position: 'absolute',
+    borderRadius: 999,
+  },
+  blobCoral: {
+    width: 190,
+    height: 190,
+    top: -70,
+    right: -50,
+    backgroundColor: colors.coral,
+    opacity: 0.75,
+  },
+  blobLagoon: {
+    width: 130,
+    height: 130,
+    top: 135,
+    right: -55,
+    backgroundColor: colors.lagoon,
+    opacity: 0.35,
+  },
+  blobPeach: {
+    width: 120,
+    height: 120,
+    bottom: -50,
+    right: 20,
+    backgroundColor: colors.peach,
+    opacity: 0.28,
   },
   top: {
     padding: spacing.lg,
+    paddingBottom: spacing.md,
   },
   emoji: {
-    fontSize: 36,
+    fontSize: 44,
     marginBottom: spacing.sm,
+    alignSelf: 'flex-start',
   },
   destination: {
-    fontSize: 30,
+    fontSize: 32,
     fontWeight: '800',
-    color: colors.onOcean,
-    letterSpacing: -0.5,
+    color: colors.onDusk,
+    letterSpacing: -0.8,
   },
   tripName: {
     fontSize: 15,
-    color: colors.oceanSoft,
+    color: colors.onDuskSoft,
     marginTop: spacing.xs,
-  },
-  perforation: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.background,
-    opacity: 0.5,
   },
   bottom: {
     flexDirection: 'row',
@@ -102,26 +159,26 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   metaLabel: {
-    fontSize: 12,
-    color: colors.oceanSoft,
+    fontSize: 13,
+    color: colors.onDuskSoft,
   },
   metaValue: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '700',
-    color: colors.onOcean,
+    color: colors.onDusk,
     marginTop: 2,
   },
   countdown: {
     alignItems: 'flex-end',
   },
   countdownValue: {
-    fontSize: 34,
+    fontSize: 42,
     fontWeight: '800',
     color: colors.sun,
-    lineHeight: 38,
+    lineHeight: 46,
   },
   countdownLabel: {
-    fontSize: 12,
-    color: colors.oceanSoft,
+    fontSize: 13,
+    color: colors.onDuskSoft,
   },
 });

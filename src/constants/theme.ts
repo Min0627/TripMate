@@ -1,16 +1,31 @@
-// One place for colors and spacing, so the whole app looks consistent.
+// One place for colors, spacing and corner sizes, so the whole app looks consistent.
 // Change a value here and every screen updates.
+//
+// The mood is "dreamy sunset": a misty lavender sky with coral, peach and lagoon accents.
 
 export const colors = {
-  background: '#EAF2F5', // pale sky
-  surface: '#FFFFFF',
-  ocean: '#0E4D64', // primary brand color
-  oceanSoft: '#D3E6EC',
-  sun: '#F4B942', // accent, used sparingly
-  ink: '#1B2B34', // main text
-  muted: '#5F7480', // secondary text
-  danger: '#C2413B',
-  onOcean: '#FFFFFF', // text on top of ocean color
+  background: '#F6F3FF', // misty lavender, the page behind everything
+  surface: '#FFFFFF', // cards
+  line: '#E6DFFA', // thin borders and empty bar tracks
+  ink: '#2B2150', // main text (deep plum, softer than black)
+  muted: '#6F6890', // secondary text
+  dusk: '#5B4BC4', // the big boarding-pass card
+  onDusk: '#FFFFFF', // text on top of dusk
+  onDuskSoft: '#E5DCFF', // smaller text on top of dusk
+  sun: '#FFD166', // the countdown number and small highlights
+  coral: '#FF7F6E',
+  peach: '#FFC9A8',
+  lagoon: '#5FC9E6',
+  mint: '#A6EBCB',
+  lilac: '#CDBFFA',
+  berry: '#D6336C', // "over budget" warning
+};
+
+// Soft tinted backgrounds for the quick-action buttons.
+export const tints = {
+  mint: '#DDF8EC',
+  peach: '#FFE9DA',
+  lagoon: '#DDF3FA',
 };
 
 export const spacing = {
@@ -21,7 +36,10 @@ export const spacing = {
   xl: 32,
 };
 
+// Different sizes on purpose: the biggest card is the roundest.
 export const radius = {
-  sm: 8,
-  lg: 20,
+  sm: 14,
+  md: 20,
+  lg: 26,
+  xl: 34,
 };

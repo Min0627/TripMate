@@ -1,4 +1,4 @@
-// A plain white box with rounded corners. Other components put their content inside it.
+// A white rounded box with a thin lavender outline. Other components put their content inside it.
 
 import { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -21,13 +21,15 @@ export default function Card({ title, children }: CardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.line,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
   title: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '800',
     color: colors.ink,
     marginBottom: spacing.sm,
   },

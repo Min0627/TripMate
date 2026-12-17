@@ -1,4 +1,5 @@
 // A short timeline of the plans for one day of the trip.
+// Each stop gets its own color from the dreamy palette.
 
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing } from '../constants/theme';
@@ -9,6 +10,8 @@ interface ItineraryPreviewProps {
   dayNumber: number;
   items: ItineraryItem[];
 }
+
+const STOP_COLORS = [colors.coral, colors.lagoon, colors.lilac, colors.sun];
 
 export default function ItineraryPreview({ dayNumber, items }: ItineraryPreviewProps) {
   const dayItems = items.filter((item) => item.dayNumber === dayNumber);
@@ -26,7 +29,7 @@ export default function ItineraryPreview({ dayNumber, items }: ItineraryPreviewP
             <View key={item.id} style={styles.row}>
               <Text style={styles.time}>{item.time}</Text>
               <View style={styles.rail}>
-                <View style={styles.marker} />
+                <View style={[styles.marker, { backgroundColor: STOP_COLORS[index % STOP_COLORS.length] }]} />
                 {!isLast && <View style={styles.line} />}
               </View>
               <View style={styles.details}>
@@ -46,27 +49,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   time: {
-    width: 48,
+    width: 50,
     fontSize: 14,
-    fontWeight: '600',
-    color: colors.ocean,
+    fontWeight: '700',
+    color: colors.dusk,
   },
   rail: {
-    width: 20,
+    width: 22,
     alignItems: 'center',
   },
   marker: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: colors.sun,
-    marginTop: 4,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    marginTop: 3,
   },
   line: {
     flex: 1,
     width: 2,
-    backgroundColor: colors.oceanSoft,
-    marginVertical: 2,
+    backgroundColor: colors.line,
+    marginVertical: 3,
   },
   details: {
     flex: 1,
@@ -74,7 +76,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: colors.ink,
   },
   location: {

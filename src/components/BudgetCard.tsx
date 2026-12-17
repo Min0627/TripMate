@@ -38,6 +38,17 @@ export default function BudgetCard({ trip, expenses }: BudgetCardProps) {
     width: `${fill.get()}%`,
   }));
 
+  // A trip saved without a budget: explain instead of showing a confusing empty bar.
+  if (trip.budget === 0) {
+    return (
+      <Card title="Budget">
+        <Text style={styles.noBudget}>
+          No budget set yet. Tap your trip, then add one to start tracking.
+        </Text>
+      </Card>
+    );
+  }
+
   return (
     <Card title="Budget">
       <View style={styles.row}>
@@ -62,6 +73,11 @@ export default function BudgetCard({ trip, expenses }: BudgetCardProps) {
 }
 
 const styles = StyleSheet.create({
+  noBudget: {
+    fontSize: 14,
+    color: colors.muted,
+    lineHeight: 20,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'baseline',

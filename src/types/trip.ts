@@ -1,6 +1,10 @@
 // The "shapes" of TripMate's data.
 // TypeScript uses these to catch mistakes, like a missing field or a typo.
 
+// A calendar date without a time, written as "YYYY-MM-DD" (e.g. "2027-03-15").
+// Dates are stored as text because phone storage can only save text, not Date objects.
+export type DateString = string;
+
 export type ExpenseCategory = 'transport' | 'stay' | 'food' | 'activity' | 'other';
 
 export interface Trip {
@@ -8,11 +12,15 @@ export interface Trip {
   name: string;
   destination: string;
   emoji: string;
-  startDate: Date;
-  endDate: Date;
+  startDate: DateString;
+  endDate: DateString;
   budget: number;
   currency: string; // ISO currency code, e.g. "MYR", "JPY"
+  createdAt: string; // full timestamp of when the trip was created
 }
+
+// What the user fills in on the trip form. The app adds `id` and `createdAt` itself.
+export type TripInput = Omit<Trip, 'id' | 'createdAt'>;
 
 export interface Expense {
   id: string;

@@ -9,11 +9,11 @@ import Animated, { ZoomIn } from 'react-native-reanimated';
 import Backdrop from '../components/Backdrop';
 import Chip from '../components/Chip';
 import PrimaryButton from '../components/PrimaryButton';
+import { CURRENCIES } from '../constants/currencies';
 import { colors, radius, spacing } from '../constants/theme';
 import { useProfile } from '../context/ProfileContext';
 
 const AVATARS = ['😎', '🧑‍🚀', '🦊', '🐼', '🐙', '🌴', '🦋', '🍜', '🎒', '🌈', '🐳', '🦄'];
-const CURRENCIES = ['MYR', 'SGD', 'THB', 'IDR', 'JPY', 'KRW', 'USD', 'EUR', 'GBP', 'AUD'];
 const MAX_NAME_LENGTH = 30;
 
 export default function ProfileScreen() {

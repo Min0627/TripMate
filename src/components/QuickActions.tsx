@@ -1,7 +1,8 @@
 // Three colorful shortcut buttons that bounce when pressed.
-// They only show a "coming soon" message until we build each feature.
+// "New trip" works now; the others show "coming soon" until we build each feature.
 // Emoji are used as icons, so we don't need an extra icon library.
 
+import { router } from 'expo-router';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing, tints } from '../constants/theme';
 import BouncyPressable from './BouncyPressable';
@@ -10,25 +11,26 @@ interface QuickAction {
   label: string;
   emoji: string;
   tint: string;
+  onPress: () => void;
 }
 
+const showComingSoon = (label: string) => {
+  Alert.alert(label, 'This feature is coming soon.');
+};
+
 const ACTIONS: QuickAction[] = [
-  { label: 'New trip', emoji: '🧳', tint: tints.mint },
-  { label: 'Add expense', emoji: '💸', tint: tints.peach },
-  { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon },
+  { label: 'New trip', emoji: '🧳', tint: tints.mint, onPress: () => router.push('/trips/new') },
+  { label: 'Add expense', emoji: '💸', tint: tints.peach, onPress: () => showComingSoon('Add expense') },
+  { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon, onPress: () => showComingSoon('Add plan') },
 ];
 
 export default function QuickActions() {
-  const handlePress = (label: string) => {
-    Alert.alert(label, 'This feature is coming soon.');
-  };
-
   return (
     <View style={styles.row}>
       {ACTIONS.map((action) => (
         <BouncyPressable
           key={action.label}
-          onPress={() => handlePress(action.label)}
+          onPress={action.onPress}
           style={[styles.button, { backgroundColor: action.tint }]}
           accessibilityRole="button"
           accessibilityLabel={action.label}

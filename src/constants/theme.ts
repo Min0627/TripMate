@@ -3,6 +3,8 @@
 //
 // The mood is "dreamy sunset": a misty lavender sky with coral, peach and lagoon accents.
 
+import { Platform } from 'react-native';
+
 export const colors = {
   background: '#F6F3FF', // misty lavender, the page behind everything
   surface: '#FFFFFF', // cards
@@ -43,3 +45,30 @@ export const radius = {
   lg: 26,
   xl: 34,
 };
+
+// The passport look: deep burgundy leather, gold foil, ivory paper and inky stamps.
+export const passport = {
+  burgundy: '#5C1A2E',
+  burgundyDeep: '#3F0F1E',
+  gold: '#D9B46C',
+  goldSoft: 'rgba(217, 180, 108, 0.35)',
+  goldWash: 'rgba(217, 180, 108, 0.18)',
+  ivory: '#F8F1E4',
+  ivoryDim: 'rgba(248, 241, 228, 0.62)',
+  paperLine: '#E5D7BB',
+  paperRing: '#EDE2CB',
+  inkMuted: '#8C7A5B', // faded writing on paper
+  stampBurgundy: '#8A1F3C',
+  stampNavy: '#2B3F8F',
+  stampGreen: '#2F6B4F',
+};
+
+// A serif face for the passport pages. These are the phone's built-in fonts,
+// so we don't need to install anything.
+export const fonts = {
+  serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }),
+};
+
+// Extra empty space at the bottom of scrolling screens, so the floating island bar
+// never covers the last item.
+export const ISLAND_CLEARANCE = 124;

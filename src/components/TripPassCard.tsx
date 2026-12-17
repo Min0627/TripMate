@@ -19,7 +19,7 @@ import { useCountUp } from '../hooks/useCountUp';
 import { Trip } from '../types/trip';
 import CityBackdrop from './CityBackdrop';
 import FlightPath from './FlightPath';
-import { daysUntil, formatShortDate } from '../utils/dates';
+import { daysUntil, formatShortDate, parseDateString } from '../utils/dates';
 
 interface TripPassCardProps {
   trip: Trip;
@@ -33,11 +33,11 @@ interface Countdown {
 
 // Turns the trip dates into a friendly status. Pure function = easy to test.
 function getCountdown(trip: Trip): Countdown {
-  const days = daysUntil(trip.startDate);
+  const days = daysUntil(parseDateString(trip.startDate));
   if (days > 1) return { number: days, text: String(days), label: 'days to go' };
   if (days === 1) return { number: 1, text: '1', label: 'day to go' };
   if (days === 0) return { text: 'Today', label: 'you fly out' };
-  if (daysUntil(trip.endDate) >= 0) return { text: 'Now', label: 'trip in progress' };
+  if (daysUntil(parseDateString(trip.endDate)) >= 0) return { text: 'Now', label: 'trip in progress' };
   return { text: 'Done', label: 'welcome home' };
 }
 
@@ -80,11 +80,11 @@ export default function TripPassCard({ trip }: TripPassCardProps) {
       <View style={styles.bottom}>
         <View>
           <Text style={styles.metaLabel}>Departs</Text>
-          <Text style={styles.metaValue}>{formatShortDate(trip.startDate)}</Text>
+          <Text style={styles.metaValue}>{formatShortDate(parseDateString(trip.startDate))}</Text>
         </View>
         <View>
           <Text style={styles.metaLabel}>Returns</Text>
-          <Text style={styles.metaValue}>{formatShortDate(trip.endDate)}</Text>
+          <Text style={styles.metaValue}>{formatShortDate(parseDateString(trip.endDate))}</Text>
         </View>
         <View style={styles.countdown}>
           <Text style={styles.countdownValue}>

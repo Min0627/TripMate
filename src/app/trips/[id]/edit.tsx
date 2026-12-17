@@ -1,0 +1,68 @@
+// Screen for editing or deleting one trip.
+// The [id] folder name means the trip's id comes from the address,
+// e.g. /trips/abc123/edit.
+
+import { router, useLocalSearchParams } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+import PrimaryButton from '../../../components/PrimaryButton';
+import TripForm from '../../../components/TripForm';
+import { colors, spacing } from '../../../constants/theme';
+import { useTrips } from '../../../context/TripsContext';
+import { TripInput } from '../../../types/trip';
+import { confirmDestructive } from '../../../utils/confirm';
+
+export default function EditTripScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { getTripById, updateTrip, deleteTrip } = useTrips();
+  const trip = getTripById(id);
+
+  if (!trip) {
+    return (
+      <View style={styles.missing}>
+        <Text style={styles.missingText}>This trip doesn’t exist anymore.</Text>
+        <PrimaryButton label="Go back" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
+  const handleSubmit = (values: TripInput) => {
+    updateTrip(trip.id, values);
+    router.back();
+  };
+
+  const handleDelete = () => {
+    confirmDestructive(
+      'Delete this trip?',
+      `“${trip.name}” will be removed from this phone. This can’t be undone.`,
+      'Delete',
+      () => {
+        // Leave the screen first, so it never flashes "doesn't exist".
+        router.back();
+        deleteTrip(trip.id);
+      },
+    );
+  };
+
+  return (
+    <TripForm
+      initialValues={trip}
+      submitLabel="Save changes"
+      onSubmit={handleSubmit}
+      footer={<PrimaryButton variant="danger" label="Delete trip" onPress={handleDelete} />}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  missing: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  missingText: {
+    fontSize: 16,
+    color: colors.muted,
+    textAlign: 'center',
+  },
+});

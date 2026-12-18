@@ -2,7 +2,7 @@
 
 import { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
-import { radius, spacing, Theme } from '../constants/theme';
+import { Theme } from '../constants/theme';
 import BouncyPressable from './BouncyPressable';
 import { useStyles } from '../context/ThemeContext';
 
@@ -31,13 +31,16 @@ export default function Chip({ selected, onPress, accessibilityLabel, children }
 const createStyles = ({ colors }: Theme) => StyleSheet.create({
   chip: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 2,
+    borderRadius: 999,
+    borderWidth: 1.5,
     borderColor: colors.line,
-    paddingVertical: spacing.sm,
+    paddingVertical: 9,
     paddingHorizontal: 14,
-    minWidth: 52,
+    minWidth: 48,
+    flexDirection: 'row',
+    gap: 6,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   selected: {
     borderColor: colors.accent,

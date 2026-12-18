@@ -63,7 +63,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.md,
     gap: spacing.md,

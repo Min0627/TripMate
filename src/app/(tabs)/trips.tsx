@@ -1,15 +1,14 @@
 // The Trips tab: every saved trip. Coming up first, then past trips.
 
 import { router } from 'expo-router';
-import { ActivityIndicator, SectionList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Backdrop from '../../components/Backdrop';
-import PrimaryButton from '../../components/PrimaryButton';
+import Icon from '../../components/Icon';
 import TripCard from '../../components/TripCard';
-import { ISLAND_CLEARANCE, spacing, Theme } from '../../constants/theme';
+import { ISLAND_CLEARANCE, spacing, Theme, type } from '../../constants/theme';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 import { useTrips } from '../../context/TripsContext';
 import { getTripStatus, sortByStartDate } from '../../utils/trips';
-import { useStyles, useTheme } from '../../context/ThemeContext';
 
 export default function TripsScreen() {
   const styles = useStyles(createStyles);
@@ -31,34 +30,39 @@ export default function TripsScreen() {
   }
 
   return (
-    // This screen has no header bar any more, so it draws its own title (like the Home tab).
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <Backdrop />
       <SectionList
         sections={sections}
         keyExtractor={(trip) => trip.id}
         contentContainerStyle={styles.content}
         stickySectionHeadersEnabled={false}
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
           <TripCard
             trip={item}
             onPress={() => router.push({ pathname: '/trips/[id]', params: { id: item.id } })}
           />
         )}
-        renderSectionHeader={({ section }) => (
-          <Text style={styles.sectionTitle}>{section.title}</Text>
-        )}
+        renderSectionHeader={({ section }) => <Text style={styles.sectionTitle}>{section.title}</Text>}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.title}>All trips</Text>
-            <PrimaryButton label="New trip" onPress={() => router.push('/trips/new')} />
-            <View style={styles.discoverButton}>
-              <PrimaryButton variant="secondary" label="🌍 Discover ideas" onPress={() => router.push('/discover')} />
-            </View>
+            <Text style={styles.title}>Trips</Text>
+            <Pressable
+              onPress={() => router.push('/trips/new')}
+              accessibilityRole="button"
+              accessibilityLabel="New trip"
+              style={styles.addButton}
+            >
+              <Icon name="add" size={26} color={colors.onDusk} />
+            </Pressable>
           </View>
         }
         ListEmptyComponent={
-          <Text style={styles.empty}>No trips yet. Tap “New trip” to plan your first one.</Text>
+          <View style={styles.emptyBox}>
+            <Text style={styles.emptyEmoji}>🧳</Text>
+            <Text style={styles.emptyTitle}>No trips yet</Text>
+            <Text style={styles.empty}>Tap + to plan your first one, or get ideas in Explore.</Text>
+          </View>
         }
       />
     </SafeAreaView>
@@ -66,41 +70,35 @@ export default function TripsScreen() {
 }
 
 const createStyles = ({ colors }: Theme) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  loader: {
-    marginTop: spacing.xl,
-  },
-  content: {
-    padding: spacing.md,
-    paddingBottom: ISLAND_CLEARANCE,
-  },
+  screen: { flex: 1, backgroundColor: colors.background },
+  loader: { marginTop: spacing.xl },
+  content: { padding: spacing.md, paddingBottom: ISLAND_CLEARANCE },
   header: {
-    marginBottom: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: -0.8,
-    marginBottom: spacing.md,
-  },
-  discoverButton: {
-    marginTop: spacing.sm,
+  title: { ...type.largeTitle, color: colors.ink },
+  addButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.dusk,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 13,
     fontWeight: '800',
-    color: colors.ink,
+    color: colors.muted,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
     marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
-  empty: {
-    fontSize: 15,
-    color: colors.muted,
-    textAlign: 'center',
-    marginTop: spacing.lg,
-  },
+  emptyBox: { alignItems: 'center', marginTop: spacing.xl, gap: spacing.sm },
+  emptyEmoji: { fontSize: 48 },
+  emptyTitle: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  empty: { fontSize: 15, color: colors.muted, textAlign: 'center' },
 });

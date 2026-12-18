@@ -1,38 +1,31 @@
-// Three colorful shortcut buttons that bounce when pressed.
-// "New trip" works now; the others show "coming soon" until we build each feature.
-// Emoji are used as icons, so we don't need an extra icon library.
+// A row of round shortcut buttons on Home: add a plan, add an expense, start a new trip.
 
 import { router } from 'expo-router';
-import { Alert, StyleSheet, Text, View } from 'react-native';
-import { radius, spacing, Theme } from '../constants/theme';
-import BouncyPressable from './BouncyPressable';
+import { StyleSheet, Text, View } from 'react-native';
+import { spacing, Theme } from '../constants/theme';
 import { useStyles, useTheme } from '../context/ThemeContext';
+import BouncyPressable from './BouncyPressable';
+import Icon, { IconName } from './Icon';
 
 interface QuickAction {
   label: string;
-  emoji: string;
-  tint: string;
+  icon: IconName;
+  color: string;
   onPress: () => void;
 }
 
-const showComingSoon = (label: string) => {
-  Alert.alert(label, 'This feature is coming soon.');
-};
-
 interface QuickActionsProps {
-  // Open the "add plan" form and the budget screen for the current trip.
-  // Without them, the buttons say "coming soon".
-  onAddPlan?: () => void;
-  onAddExpense?: () => void;
+  onAddPlan: () => void;
+  onAddExpense: () => void;
 }
 
 export default function QuickActions({ onAddPlan, onAddExpense }: QuickActionsProps) {
   const styles = useStyles(createStyles);
-  const { tints } = useTheme();
+  const { colors } = useTheme();
   const actions: QuickAction[] = [
-    { label: 'New trip', emoji: '🧳', tint: tints.mint, onPress: () => router.push('/trips/new') },
-    { label: 'Add expense', emoji: '💸', tint: tints.peach, onPress: onAddExpense ?? (() => showComingSoon('Add expense')) },
-    { label: 'Add plan', emoji: '🗓️', tint: tints.lagoon, onPress: onAddPlan ?? (() => showComingSoon('Add plan')) },
+    { label: 'Add plan', icon: 'calendar', color: colors.accent, onPress: onAddPlan },
+    { label: 'Add expense', icon: 'wallet', color: colors.coral, onPress: onAddExpense },
+    { label: 'New trip', icon: 'add-circle', color: colors.mint, onPress: () => router.push('/trips/new') },
   ];
   return (
     <View style={styles.row}>
@@ -40,11 +33,13 @@ export default function QuickActions({ onAddPlan, onAddExpense }: QuickActionsPr
         <BouncyPressable
           key={action.label}
           onPress={action.onPress}
-          style={[styles.button, { backgroundColor: action.tint }]}
+          style={styles.button}
           accessibilityRole="button"
           accessibilityLabel={action.label}
         >
-          <Text style={styles.emoji}>{action.emoji}</Text>
+          <View style={[styles.circle, { backgroundColor: `${action.color}24` }]}>
+            <Icon name={action.icon} size={24} color={action.color} />
+          </View>
           <Text style={styles.label}>{action.label}</Text>
         </BouncyPressable>
       ))}
@@ -56,21 +51,24 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginBottom: spacing.md,
+    marginTop: spacing.md,
   },
   button: {
     flex: 1,
     alignItems: 'center',
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
+    gap: 8,
+    paddingVertical: spacing.sm,
   },
-  emoji: {
-    fontSize: 28,
+  circle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   label: {
     fontSize: 13,
     fontWeight: '700',
     color: colors.ink,
-    marginTop: spacing.xs,
   },
 });

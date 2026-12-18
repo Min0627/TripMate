@@ -3,7 +3,6 @@
 
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Backdrop from '../../../components/Backdrop';
 import BudgetCard from '../../../components/BudgetCard';
 import CategoryBreakdown from '../../../components/CategoryBreakdown';
 import ExpenseRow from '../../../components/ExpenseRow';
@@ -63,7 +62,6 @@ export default function BudgetScreen() {
 
   return (
     <View style={styles.screen}>
-      <Backdrop offsetTop={90} />
       <Stack.Screen options={{ title: 'Budget' }} />
       <ScrollView
         contentContainerStyle={styles.content}

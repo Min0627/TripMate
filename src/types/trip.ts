@@ -22,6 +22,14 @@ export interface Trip {
 // What the user fills in on the trip form. The app adds `id` and `createdAt` itself.
 export type TripInput = Omit<Trip, 'id' | 'createdAt'>;
 
+// Set when an expense was paid in another currency. `amount` on the expense is always in the
+// trip's currency, so totals and the budget keep working. This keeps what you actually paid.
+export interface ForeignAmount {
+  amount: number; // what you paid, in `currency`
+  currency: string; // e.g. "JPY"
+  rate: number; // how many trip-currency units one unit of `currency` is worth
+}
+
 export interface Expense {
   id: string;
   tripId: string;
@@ -29,6 +37,7 @@ export interface Expense {
   amount: number; // in the trip's currency (for now)
   category: ExpenseCategory;
   dayNumber: number; // which day it was spent. 0 = before the trip (flights, hotel bookings)
+  foreign?: ForeignAmount; // only when paid in another currency
 }
 
 // What the user fills in on the expense form. The app adds `id` itself.

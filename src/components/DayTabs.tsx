@@ -48,7 +48,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   tab: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: colors.line,
     paddingVertical: spacing.sm,
     paddingHorizontal: 14,

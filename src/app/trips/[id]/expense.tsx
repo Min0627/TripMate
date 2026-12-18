@@ -15,6 +15,7 @@ import { useTrips } from '../../../context/TripsContext';
 import { getCategory, parseAmount } from '../../../utils/budget';
 import { confirmDestructive } from '../../../utils/confirm';
 import { getDayCount } from '../../../utils/itinerary';
+import { formatRate } from '../../../utils/currency';
 import { formatExactMoney } from '../../../utils/money';
 
 export default function ExpenseScreen() {
@@ -49,7 +50,17 @@ export default function ExpenseScreen() {
       setError('Enter an amount, like 12.50');
       return;
     }
-    updateExpense(existing.id, { tripId: trip.id, title: title.trim(), amount, category, dayNumber });
+    // The "paid in another currency" note only stays if you didn't change the amount.
+    // Otherwise it would no longer add up, so it is removed.
+    const keepForeign = existing.foreign !== undefined && amount === existing.amount;
+    updateExpense(existing.id, {
+      tripId: trip.id,
+      title: title.trim(),
+      amount,
+      category,
+      dayNumber,
+      foreign: keepForeign ? existing.foreign : undefined,
+    });
     router.back();
   };
 
@@ -93,6 +104,13 @@ export default function ExpenseScreen() {
         />
       </View>
       {error !== '' && <Text style={styles.error}>{error}</Text>}
+      {existing.foreign && (
+        <Text style={styles.foreignNote}>
+          Paid {formatExactMoney(existing.foreign.amount, existing.foreign.currency)} at{' '}
+          {formatRate(existing.foreign.rate, existing.foreign.currency, trip.currency)}. If you change the amount, this
+          note is removed.
+        </Text>
+      )}
 
       <Text style={styles.label}>Category</Text>
       <CategoryChips selected={category} onSelect={setCategory} />
@@ -127,6 +145,12 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
     padding: spacing.md,
     paddingBottom: spacing.xl,
   },
+  foreignNote: {
+    fontSize: 13,
+    color: colors.muted,
+    lineHeight: 19,
+    marginTop: spacing.sm,
+  },
   label: {
     fontSize: 15,
     fontWeight: '700',
@@ -139,7 +163,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: spacing.md,
   },
@@ -168,7 +192,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   input: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: spacing.md,
     paddingVertical: 14,

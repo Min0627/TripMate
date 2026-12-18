@@ -15,7 +15,7 @@ interface ItineraryPreviewProps {
 export default function ItineraryPreview({ dayNumber, items }: ItineraryPreviewProps) {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
-  const STOP_COLORS = [colors.coral, colors.lagoon, colors.lilac, colors.sun];
+  const STOP_COLORS = [colors.coral, colors.lagoon, colors.mint, colors.sun];
   const dayItems = items.filter((item) => item.dayNumber === dayNumber);
 
   return (

@@ -20,6 +20,13 @@ export default function ExpenseRow({ expense, currency, onPress }: ExpenseRowPro
   const category = getCategory(expense.category);
   const title = expense.title === '' ? category.label : expense.title;
   const amount = formatExactMoney(expense.amount, currency);
+  // Under the title: the category (if there's a title) and what you actually paid, if it was another currency.
+  const secondLine = [
+    expense.title !== '' ? category.label : '',
+    expense.foreign ? `paid ${formatExactMoney(expense.foreign.amount, expense.foreign.currency)}` : '',
+  ]
+    .filter((part) => part !== '')
+    .join(' · ');
 
   return (
     <BouncyPressable
@@ -33,7 +40,7 @@ export default function ExpenseRow({ expense, currency, onPress }: ExpenseRowPro
       </View>
       <View style={styles.details}>
         <Text style={styles.title} numberOfLines={1}>{title}</Text>
-        {expense.title !== '' && <Text style={styles.category}>{category.label}</Text>}
+        {secondLine !== '' && <Text style={styles.category}>{secondLine}</Text>}
       </View>
       <Text style={styles.amount}>{amount}</Text>
     </BouncyPressable>
@@ -46,7 +53,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.sm + 2,
     gap: spacing.sm + 2,

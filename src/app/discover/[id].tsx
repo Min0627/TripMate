@@ -78,7 +78,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   hero: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.lg,
     alignItems: 'center',
@@ -92,7 +92,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   dayCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.md,
     marginBottom: spacing.sm,

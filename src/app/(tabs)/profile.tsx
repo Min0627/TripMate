@@ -1,29 +1,45 @@
-// The Profile screen: pick an avatar, set your name and home currency.
+// The "You" tab: your profile, travel stamps, look of the app and alerts.
 // Everything is saved on this phone. Real log in and sign up come later,
 // together with the community features.
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import Backdrop from '../../components/Backdrop';
+import Card from '../../components/Card';
 import Chip from '../../components/Chip';
 import PrimaryButton from '../../components/PrimaryButton';
+import SectionTitle from '../../components/SectionTitle';
+import StampCard, { GhostStamp } from '../../components/StampCard';
 import ThemePicker from '../../components/ThemePicker';
 import { CURRENCIES } from '../../constants/currencies';
-import { ISLAND_CLEARANCE, radius, spacing, Theme } from '../../constants/theme';
+import { ISLAND_CLEARANCE, radius, spacing, Theme, type } from '../../constants/theme';
 import { useProfile } from '../../context/ProfileContext';
-import { sendTestAlert } from '../../services/notifications';
 import { useStyles, useTheme } from '../../context/ThemeContext';
+import { useTrips } from '../../context/TripsContext';
+import { sendTestAlert } from '../../services/notifications';
+import { getPassportData } from '../../utils/passport';
 
 const AVATARS = ['😎', '🧑‍🚀', '🦊', '🐼', '🐙', '🌴', '🦋', '🍜', '🎒', '🌈', '🐳', '🦄'];
 const MAX_NAME_LENGTH = 30;
+
+function Stat({ value, label }: { value: number; label: string }) {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
 
 export default function ProfileScreen() {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
   const { profile, updateProfile } = useProfile();
+  const { trips, isLoading } = useTrips();
+  const { stamps, pending, daysTraveled, places } = getPassportData(trips);
 
   // The form keeps its own copy until the user taps "Save profile".
   const [name, setName] = useState(profile.name);
@@ -53,19 +69,19 @@ export default function ProfileScreen() {
 
   const handleSave = () => {
     updateProfile({ name: name.trim(), avatar, homeCurrency });
-    // Profile is a tab now, so there is no "back". Jump to the Home tab to see the new greeting.
+    // Profile is a tab, so there is no "back". Jump to the Home tab to see the new greeting.
     router.navigate('/');
   };
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <Backdrop />
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
+        showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>Profile</Text>
+        <Text style={styles.title}>You</Text>
         <View style={styles.hero}>
           <View style={styles.avatarCircle}>
             {/* "key" changes with the avatar, so the new emoji pops in each time you pick one. */}
@@ -77,60 +93,93 @@ export default function ProfileScreen() {
           <Text style={styles.heroSince}>Traveler since {travelerSince}</Text>
         </View>
 
-        <Text style={styles.label}>Pick your avatar</Text>
-        <View style={styles.chipRow}>
-          {AVATARS.map((option) => (
-            <Chip
-              key={option}
-              selected={option === avatar}
-              onPress={() => setAvatar(option)}
-              accessibilityLabel={`Avatar ${option}`}
-            >
-              <Text style={styles.chipEmoji}>{option}</Text>
-            </Chip>
-          ))}
+        <View style={styles.statsRow}>
+          <Stat value={stamps.length} label={stamps.length === 1 ? 'STAMP' : 'STAMPS'} />
+          <View style={styles.statDivider} />
+          <Stat value={daysTraveled} label={daysTraveled === 1 ? 'DAY' : 'DAYS'} />
+          <View style={styles.statDivider} />
+          <Stat value={places} label={places === 1 ? 'PLACE' : 'PLACES'} />
         </View>
 
-        <Text style={styles.label}>Your name</Text>
-        <TextInput
-          style={styles.input}
-          value={name}
-          onChangeText={setName}
-          placeholder="What should we call you?"
-          placeholderTextColor={colors.muted}
-          maxLength={MAX_NAME_LENGTH}
-          autoCapitalize="words"
-          returnKeyType="done"
-        />
-
-        <Text style={styles.label}>Home currency</Text>
-        <Text style={styles.hint}>We’ll use this later to show trip costs in your own money.</Text>
-        <View style={styles.chipRow}>
-          {CURRENCIES.map((option) => (
-            <Chip
-              key={option}
-              selected={option === homeCurrency}
-              onPress={() => setHomeCurrency(option)}
-              accessibilityLabel={`Currency ${option}`}
-            >
-              <Text style={[styles.chipText, option === homeCurrency && styles.chipTextSelected]}>
-                {option}
-              </Text>
-            </Chip>
-          ))}
+        <SectionTitle title="Travel stamps" />
+        {/* The "visa page": cream paper that holds the stamps. */}
+        <View style={styles.paper}>
+          {isLoading ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : stamps.length === 0 && pending.length === 0 ? (
+            <Text style={styles.paperEmpty}>
+              Plan a trip and a stamp will appear here the day you set off.
+            </Text>
+          ) : (
+            <View style={styles.stampGrid}>
+              {stamps.map((trip, index) => (
+                <StampCard key={trip.id} trip={trip} index={index} />
+              ))}
+              {pending.map((trip) => (
+                <GhostStamp key={trip.id} trip={trip} />
+              ))}
+            </View>
+          )}
         </View>
 
-        <Text style={styles.label}>Theme</Text>
-        <Text style={styles.hint}>Changes the colors of the whole app, straight away.</Text>
-        <ThemePicker />
+        <SectionTitle title="Appearance" />
+        <Card>
+          <ThemePicker />
+        </Card>
 
-        <Text style={styles.label}>Reminder alerts</Text>
-        <Text style={styles.hint}>Send yourself a test to check that flight and train alerts will reach you.</Text>
-        <PrimaryButton variant="secondary" label="Send a test alert" onPress={handleTestAlert} />
+        <SectionTitle title="Your details" />
+        <Card>
+          <Text style={styles.label}>Pick your avatar</Text>
+          <View style={styles.chipRow}>
+            {AVATARS.map((option) => (
+              <Chip
+                key={option}
+                selected={option === avatar}
+                onPress={() => setAvatar(option)}
+                accessibilityLabel={`Avatar ${option}`}
+              >
+                <Text style={styles.chipEmoji}>{option}</Text>
+              </Chip>
+            ))}
+          </View>
 
-        <View style={styles.actions}>
-          <PrimaryButton label="Save profile" onPress={handleSave} />
-        </View>
+          <Text style={styles.label}>Your name</Text>
+          <TextInput
+            style={styles.input}
+            value={name}
+            onChangeText={setName}
+            placeholder="What should we call you?"
+            placeholderTextColor={colors.muted}
+            maxLength={MAX_NAME_LENGTH}
+            autoCapitalize="words"
+            returnKeyType="done"
+          />
+
+          <Text style={styles.label}>Home currency</Text>
+          <View style={styles.chipRow}>
+            {CURRENCIES.map((option) => (
+              <Chip
+                key={option}
+                selected={option === homeCurrency}
+                onPress={() => setHomeCurrency(option)}
+                accessibilityLabel={`Currency ${option}`}
+              >
+                <Text style={[styles.chipText, option === homeCurrency && styles.chipTextSelected]}>
+                  {option}
+                </Text>
+              </Chip>
+            ))}
+          </View>
+          <View style={styles.saveRow}>
+            <PrimaryButton label="Save profile" onPress={handleSave} />
+          </View>
+        </Card>
+
+        <SectionTitle title="Reminder alerts" />
+        <Card>
+          <Text style={styles.hint}>Send yourself a test to check that flight and train alerts will reach you.</Text>
+          <PrimaryButton variant="secondary" icon="notifications" label="Send a test alert" onPress={handleTestAlert} />
+        </Card>
 
         <View style={styles.note}>
           <Text style={styles.noteTitle}>Log in and sign up are coming</Text>
@@ -144,108 +193,73 @@ export default function ProfileScreen() {
   );
 }
 
-const createStyles = ({ colors }: Theme) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    paddingBottom: ISLAND_CLEARANCE,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: -0.8,
-    marginBottom: spacing.md,
-  },
-  hero: {
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
+const createStyles = ({ colors, passport, shadow }: Theme) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.md, paddingBottom: ISLAND_CLEARANCE },
+  title: { ...type.largeTitle, color: colors.ink },
+  hero: { alignItems: 'center', marginTop: spacing.md },
   avatarCircle: {
-    width: 116,
-    height: 116,
-    borderRadius: 58,
+    width: 104,
+    height: 104,
+    borderRadius: 52,
     backgroundColor: colors.lilac,
-    borderWidth: 4,
-    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarEmoji: {
-    fontSize: 58,
+  avatarEmoji: { fontSize: 54 },
+  heroName: { fontSize: 24, fontWeight: '800', color: colors.ink, letterSpacing: -0.4, marginTop: spacing.sm },
+  heroSince: { fontSize: 14, color: colors.muted, marginTop: 2 },
+  statsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: spacing.md,
+    paddingVertical: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    ...shadow,
   },
-  heroName: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: -0.5,
-    marginTop: spacing.sm,
+  stat: { flex: 1, alignItems: 'center' },
+  statValue: { fontSize: 26, fontWeight: '800', color: colors.accent },
+  statLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1.5, color: colors.muted, marginTop: 2 },
+  statDivider: { width: 1, height: 32, backgroundColor: colors.line },
+  paper: {
+    backgroundColor: passport.ivory,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: passport.paperLine,
+    padding: spacing.md,
+    overflow: 'hidden',
+    minHeight: 120,
+    justifyContent: 'center',
   },
-  heroSince: {
-    fontSize: 14,
-    color: colors.muted,
-    marginTop: 2,
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.ink,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  hint: {
-    fontSize: 13,
-    color: colors.muted,
-    marginTop: -spacing.xs,
-    marginBottom: spacing.sm,
-  },
-  chipRow: {
+  paperEmpty: { fontSize: 14, color: passport.inkMuted, textAlign: 'center', lineHeight: 20 },
+  stampGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
   },
-  chipEmoji: {
-    fontSize: 24,
-  },
-  chipText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.ink,
-  },
-  chipTextSelected: {
-    color: colors.accent,
-  },
+  label: { fontSize: 14, fontWeight: '700', color: colors.ink, marginTop: spacing.md, marginBottom: spacing.sm },
+  hint: { fontSize: 14, color: colors.muted, lineHeight: 20, marginBottom: spacing.md },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chipEmoji: { fontSize: 22 },
+  chipText: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  chipTextSelected: { color: colors.accent },
   input: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: spacing.md,
     paddingVertical: 14,
     fontSize: 16,
     color: colors.ink,
   },
-  actions: {
-    marginTop: spacing.xl,
-  },
-  note: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.soft,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-  },
-  noteTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: colors.ink,
-    marginBottom: spacing.xs,
-  },
-  noteText: {
-    fontSize: 14,
-    color: colors.muted,
-    lineHeight: 20,
-  },
+  saveRow: { marginTop: spacing.lg },
+  note: { marginTop: spacing.sm, backgroundColor: colors.soft, borderRadius: radius.lg, padding: spacing.md },
+  noteTitle: { fontSize: 15, fontWeight: '800', color: colors.ink, marginBottom: spacing.xs },
+  noteText: { fontSize: 14, color: colors.muted, lineHeight: 20 },
 });

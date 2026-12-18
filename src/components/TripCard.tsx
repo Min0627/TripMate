@@ -1,12 +1,14 @@
-// One row in the "All trips" list.
+// One row in the trips list: a colored emoji tile, the name, place, dates and a status pill.
 
+import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 import { radius, spacing, Theme } from '../constants/theme';
+import { useStyles, useTheme } from '../context/ThemeContext';
 import { Trip } from '../types/trip';
 import { formatShortDate, parseDateString } from '../utils/dates';
+import { getTripGradient } from '../utils/tripLook';
 import { getStatusLabel, getTripStatus, TripStatus } from '../utils/trips';
 import BouncyPressable from './BouncyPressable';
-import { useStyles, useTheme } from '../context/ThemeContext';
 
 interface TripCardProps {
   trip: Trip;
@@ -35,11 +37,11 @@ export default function TripCard({ trip, onPress }: TripCardProps) {
       accessibilityLabel={`${trip.name}, ${trip.destination}, ${dates}`}
       style={[styles.card, status === 'past' && styles.past]}
     >
-      <View style={styles.emojiCircle}>
+      <LinearGradient colors={getTripGradient(trip.destination)} style={styles.tile}>
         <Text style={styles.emoji}>{trip.emoji}</Text>
-      </View>
+      </LinearGradient>
       <View style={styles.details}>
-        <Text style={styles.name} numberOfLines={2}>{trip.name}</Text>
+        <Text style={styles.name} numberOfLines={1}>{trip.name}</Text>
         <Text style={styles.meta} numberOfLines={1}>{trip.destination}</Text>
         <Text style={styles.meta}>{dates}</Text>
       </View>
@@ -50,53 +52,37 @@ export default function TripCard({ trip, onPress }: TripCardProps) {
   );
 }
 
-const createStyles = ({ colors }: Theme) => StyleSheet.create({
+const createStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md - 2,
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    gap: spacing.md,
+    padding: spacing.md - 2,
+    marginBottom: spacing.sm + 2,
+    ...shadow,
   },
   past: {
-    opacity: 0.7,
+    opacity: 0.75,
   },
-  emojiCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.background,
+  tile: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emoji: {
-    fontSize: 28,
-  },
-  details: {
-    flex: 1,
-  },
-  name: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: colors.ink,
-  },
-  meta: {
-    fontSize: 13,
-    color: colors.muted,
-    marginTop: 2,
-  },
+  emoji: { fontSize: 28 },
+  details: { flex: 1, minWidth: 0 },
+  name: { fontSize: 17, fontWeight: '700', color: colors.ink },
+  meta: { fontSize: 13, fontWeight: '500', color: colors.muted, marginTop: 1 },
   pill: {
-    flexShrink: 0, // never squeeze the pill; let the trip name wrap instead
-    borderRadius: radius.sm,
-    paddingVertical: 5,
+    borderRadius: 999,
+    paddingVertical: 4,
     paddingHorizontal: 10,
   },
-  pillText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
+  pillText: { fontSize: 12, fontWeight: '800' },
 });

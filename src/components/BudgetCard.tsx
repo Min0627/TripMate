@@ -97,16 +97,16 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
     color: colors.muted,
   },
   track: {
-    height: 14,
-    borderRadius: 7,
+    height: 10,
+    borderRadius: 5,
     backgroundColor: colors.line,
     marginVertical: spacing.sm,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 7,
-    backgroundColor: colors.lagoon,
+    borderRadius: 5,
+    backgroundColor: colors.accent,
   },
   fillOver: {
     backgroundColor: colors.berry,

@@ -1,86 +1,83 @@
-// A grid of theme cards for the Profile screen. Each card shows a tiny preview of the
-// theme's colors. Tapping one switches the whole app right away and remembers the choice.
+// Pick how the app looks: Light, Dark or Auto (follows your phone), plus an accent color.
+// Changes the whole app straight away and remembers the choice.
 
 import { StyleSheet, Text, View } from 'react-native';
-import { radius, spacing, Theme, themes } from '../constants/theme';
+import { ACCENTS, spacing, Theme } from '../constants/theme';
 import { useStyles, useTheme } from '../context/ThemeContext';
 import BouncyPressable from './BouncyPressable';
+import Icon from './Icon';
+import SegmentedTabs from './SegmentedTabs';
+
+type Mode = 'light' | 'dark' | 'auto';
 
 export default function ThemePicker() {
   const styles = useStyles(createStyles);
-  const { theme: current, setThemeId } = useTheme();
+  const { theme, themeId, setThemeId } = useTheme();
+  const [mode, accent] = themeId.split('-') as [Mode, string];
 
   return (
-    <View style={styles.grid}>
-      {themes.map((option) => {
-        const selected = option.id === current.id;
-        return (
-          <BouncyPressable
-            key={option.id}
-            onPress={() => setThemeId(option.id)}
-            accessibilityRole="button"
-            accessibilityLabel={`Theme ${option.name}`}
-            aria-selected={selected}
-            style={[styles.card, selected && styles.cardSelected]}
-          >
-            {/* The preview: that theme's page color, with its main colors as dots on top. */}
-            <View style={[styles.preview, { backgroundColor: option.colors.background }]}>
-              <View style={[styles.dot, { backgroundColor: option.colors.dusk }]} />
-              <View style={[styles.dot, { backgroundColor: option.passport.gold }]} />
-              <View style={[styles.dot, { backgroundColor: option.colors.coral }]} />
-            </View>
-            <Text style={styles.name} numberOfLines={1}>{option.name}</Text>
-            {selected && <Text style={styles.check}>Selected</Text>}
-          </BouncyPressable>
-        );
-      })}
+    <View>
+      <SegmentedTabs<Mode>
+        tabs={[
+          { id: 'light', label: 'Light' },
+          { id: 'dark', label: 'Dark' },
+          { id: 'auto', label: 'Auto' },
+        ]}
+        value={mode}
+        onChange={(next) => setThemeId(`${next}-${accent}`)}
+      />
+      <View style={styles.dots}>
+        {ACCENTS.map((option) => {
+          const selected = option.id === accent;
+          const color = theme.isDark ? option.dark : option.light;
+          return (
+            <BouncyPressable
+              key={option.id}
+              onPress={() => setThemeId(`${mode}-${option.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Accent ${option.name}`}
+              aria-selected={selected}
+              style={[styles.ring, selected && { borderColor: color }]}
+            >
+              <View style={[styles.dot, { backgroundColor: color }]}>
+                {selected && <Icon name="checkmark" size={20} color={theme.colors.onDusk} />}
+              </View>
+            </BouncyPressable>
+          );
+        })}
+      </View>
+      <Text style={styles.name}>{theme.name}</Text>
     </View>
   );
 }
 
 const createStyles = ({ colors }: Theme) => StyleSheet.create({
-  grid: {
+  dots: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
   },
-  card: {
-    // Two cards per row: half the width minus half the gap.
-    width: '48.5%',
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
+  ring: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     borderWidth: 2,
-    borderColor: colors.line,
-    padding: spacing.sm,
-  },
-  cardSelected: {
-    borderColor: colors.accent,
-  },
-  preview: {
-    height: 54,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: 'rgba(120, 120, 140, 0.25)',
-    flexDirection: 'row',
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
   },
   dot: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   name: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.ink,
-    marginTop: spacing.sm,
-  },
-  check: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.accent,
-    marginTop: 2,
+    textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.muted,
+    marginTop: spacing.xs,
   },
 });

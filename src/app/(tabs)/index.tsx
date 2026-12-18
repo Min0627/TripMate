@@ -1,31 +1,32 @@
-// The dashboard: the first screen users see.
-// It lives in app/(tabs)/index.tsx: the "(tabs)" folder groups the four island-bar screens,
+// Home: the first screen. One big card for your current or next trip, quick actions,
+// today's plans and the budget, then your other upcoming trips.
+// It lives in app/(tabs)/index.tsx: the "(tabs)" folder groups the four tab screens,
 // and index is the Home tab ("/").
 
 import { router } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Backdrop from '../../components/Backdrop';
 import BouncyPressable from '../../components/BouncyPressable';
 import BudgetCard from '../../components/BudgetCard';
 import EmptyTripCard from '../../components/EmptyTripCard';
 import ItineraryPreview from '../../components/ItineraryPreview';
-import PrimaryButton from '../../components/PrimaryButton';
 import QuickActions from '../../components/QuickActions';
-import TripPassCard from '../../components/TripPassCard';
+import SectionTitle from '../../components/SectionTitle';
+import TripCard from '../../components/TripCard';
+import TripHero from '../../components/TripHero';
 import { ISLAND_CLEARANCE, spacing, Theme } from '../../constants/theme';
 import { useExpenses } from '../../context/ExpensesContext';
 import { useItinerary } from '../../context/ItineraryContext';
 import { useProfile } from '../../context/ProfileContext';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 import { useTrips } from '../../context/TripsContext';
-import { getGreeting } from '../../utils/dates';
 import { getExpensesForTrip } from '../../utils/budget';
+import { getGreeting } from '../../utils/dates';
 import { getCurrentDayNumber, getItemsForDay } from '../../utils/itinerary';
 import { getDailyTagline } from '../../utils/taglines';
-import { getFeaturedTrip, getTripStatus } from '../../utils/trips';
-import { useStyles, useTheme } from '../../context/ThemeContext';
+import { getFeaturedTrip, getTripStatus, sortByStartDate } from '../../utils/trips';
 
-export default function DashboardScreen() {
+export default function HomeScreen() {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
   const { profile } = useProfile();
@@ -33,70 +34,72 @@ export default function DashboardScreen() {
   const { items } = useItinerary();
   const { expenses } = useExpenses();
 
-  const greeting = profile.name === '' ? getGreeting() : `${getGreeting()}, ${profile.name}`;
   const featuredTrip = getFeaturedTrip(trips);
+  const others = sortByStartDate(trips).filter(
+    (trip) => trip.id !== featuredTrip?.id && getTripStatus(trip) !== 'past',
+  );
+  const day = featuredTrip ? getCurrentDayNumber(featuredTrip) : 1;
+  const isOngoing = featuredTrip ? getTripStatus(featuredTrip) === 'ongoing' : false;
 
-  let heading = 'Your next trip';
-  if (!featuredTrip) heading = 'Where to next?';
-  else if (getTripStatus(featuredTrip) === 'ongoing') heading = 'Your current trip';
-
-  const openTrip = (id: string) => {
-    router.push({ pathname: '/trips/[id]', params: { id } });
-  };
+  const openTrip = (id: string) => router.push({ pathname: '/trips/[id]', params: { id } });
 
   return (
     // SafeAreaView keeps content away from the notch and status bar.
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <Backdrop />
-      <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <Text style={styles.greeting} numberOfLines={1}>{greeting}</Text>
-          <Text style={styles.heading}>{heading}</Text>
-          <Text style={styles.tagline}>{getDailyTagline()}</Text>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <Text style={styles.greeting} numberOfLines={1}>
+              {profile.name === '' ? getGreeting() : `${getGreeting()}, ${profile.name}`}
+            </Text>
+            <Text style={styles.tagline}>{getDailyTagline()}</Text>
+          </View>
+          <BouncyPressable
+            onPress={() => router.push('/profile')}
+            accessibilityRole="button"
+            accessibilityLabel="Open your profile"
+            style={styles.avatar}
+          >
+            <Text style={styles.avatarEmoji}>{profile.avatar}</Text>
+          </BouncyPressable>
         </View>
 
         {isLoading ? (
           <ActivityIndicator color={colors.accent} style={styles.loader} />
         ) : featuredTrip ? (
           <>
-            {/* Tapping the boarding pass opens the trip page. */}
+            {/* Tapping the big card opens the trip page. */}
             <BouncyPressable
               onPress={() => openTrip(featuredTrip.id)}
               accessibilityRole="button"
               accessibilityLabel={`Open ${featuredTrip.name}`}
             >
-              <TripPassCard trip={featuredTrip} />
+              <TripHero trip={featuredTrip} />
             </BouncyPressable>
+
             <QuickActions
-              onAddExpense={() =>
-                router.push({ pathname: '/trips/[id]/budget', params: { id: featuredTrip.id } })
-              }
+              onAddExpense={() => router.push({ pathname: '/trips/[id]/budget', params: { id: featuredTrip.id } })}
               onAddPlan={() =>
-                router.push({
-                  pathname: '/trips/[id]/plan',
-                  params: { id: featuredTrip.id, day: String(getCurrentDayNumber(featuredTrip)) },
-                })
+                router.push({ pathname: '/trips/[id]/plan', params: { id: featuredTrip.id, day: String(day) } })
               }
             />
-            {/* Tap the budget to open the full budget screen, where you log expenses. */}
-            <BouncyPressable
-              onPress={() => router.push({ pathname: '/trips/[id]/budget', params: { id: featuredTrip.id } })}
-              accessibilityRole="button"
-              accessibilityLabel="Open the budget"
-            >
-              <BudgetCard trip={featuredTrip} expenses={getExpensesForTrip(expenses, featuredTrip.id)} />
-            </BouncyPressable>
-            {/* Today's plans during the trip, or Day 1 before it starts. Tap to open the trip page. */}
-            <BouncyPressable
-              onPress={() => openTrip(featuredTrip.id)}
-              accessibilityRole="button"
-              accessibilityLabel="Open the full itinerary"
-            >
-              <ItineraryPreview
-                dayNumber={getCurrentDayNumber(featuredTrip)}
-                items={getItemsForDay(items, featuredTrip.id, getCurrentDayNumber(featuredTrip))}
-              />
-            </BouncyPressable>
+
+            <SectionTitle title={isOngoing ? 'Today' : 'Day 1'} actionLabel="Full plan" onAction={() => openTrip(featuredTrip.id)} />
+            <ItineraryPreview dayNumber={day} items={getItemsForDay(items, featuredTrip.id, day)} />
+
+            <SectionTitle title="Budget" actionLabel="Open" onAction={() =>
+              router.push({ pathname: '/trips/[id]/budget', params: { id: featuredTrip.id } })
+            } />
+            <BudgetCard trip={featuredTrip} expenses={getExpensesForTrip(expenses, featuredTrip.id)} />
+
+            {others.length > 0 && (
+              <>
+                <SectionTitle title="Also coming up" actionLabel={`All trips (${trips.length})`} onAction={() => router.push('/trips')} />
+                {others.slice(0, 2).map((trip) => (
+                  <TripCard key={trip.id} trip={trip} onPress={() => openTrip(trip.id)} />
+                ))}
+              </>
+            )}
           </>
         ) : (
           <EmptyTripCard
@@ -104,17 +107,9 @@ export default function DashboardScreen() {
             subtitle={
               trips.length === 0
                 ? 'Plan your first getaway. A weekend in Penang counts too.'
-                : 'Your past adventures are saved under All trips. Ready for another?'
+                : 'Your past adventures are saved under Trips. Ready for another?'
             }
             onPlanTrip={() => router.push('/trips/new')}
-          />
-        )}
-
-        {trips.length > 0 && (
-          <PrimaryButton
-            variant="secondary"
-            label={`See all trips (${trips.length})`}
-            onPress={() => router.push('/trips')}
           />
         )}
       </ScrollView>
@@ -122,32 +117,30 @@ export default function DashboardScreen() {
   );
 }
 
-const createStyles = ({ colors }: Theme) => StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    padding: spacing.md,
-    paddingBottom: ISLAND_CLEARANCE, // keeps the last card clear of the floating island bar
-  },
-  loader: {
-    marginVertical: spacing.xl,
-  },
-  greeting: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.muted,
-  },
-  heading: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: -0.8,
-  },
-  tagline: {
-    fontSize: 15,
-    color: colors.muted,
+const createStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: colors.background },
+  content: { padding: spacing.md, paddingBottom: ISLAND_CLEARANCE },
+  loader: { marginTop: spacing.xl },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     marginBottom: spacing.md,
+    marginTop: spacing.xs,
   },
+  headerText: { flex: 1 },
+  greeting: { fontSize: 26, fontWeight: '800', color: colors.ink, letterSpacing: -0.6 },
+  tagline: { fontSize: 14, fontWeight: '500', color: colors.muted, marginTop: 2 },
+  avatar: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow,
+  },
+  avatarEmoji: { fontSize: 24 },
 });

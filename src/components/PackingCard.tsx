@@ -32,7 +32,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.md,
   },
@@ -44,7 +44,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   },
   title: {
     fontSize: 17,
-    fontWeight: '800',
+    fontWeight: '700',
     color: colors.ink,
   },
   status: {

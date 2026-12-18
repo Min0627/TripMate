@@ -9,6 +9,8 @@ import TripForm from '../../../components/TripForm';
 import { spacing, Theme } from '../../../constants/theme';
 import { useExpenses } from '../../../context/ExpensesContext';
 import { useItinerary } from '../../../context/ItineraryContext';
+import { useBookings } from '../../../context/BookingsContext';
+import { useJournal } from '../../../context/JournalContext';
 import { usePacking } from '../../../context/PackingContext';
 import { useReminders } from '../../../context/RemindersContext';
 import { useTrips } from '../../../context/TripsContext';
@@ -23,6 +25,8 @@ export default function EditTripScreen() {
   const { deleteItemsForTrip } = useItinerary();
   const { deleteExpensesForTrip } = useExpenses();
   const { deleteItemsForTrip: deletePackingForTrip } = usePacking();
+  const { deleteEntriesForTrip } = useJournal();
+  const { deleteBookingsForTrip } = useBookings();
   const { rescheduleForTrip, deleteRemindersForTrip } = useReminders();
   const trip = getTripById(id);
 
@@ -55,6 +59,8 @@ export default function EditTripScreen() {
         deleteItemsForTrip(trip.id); // its plans, expenses and reminders go with it
         deleteExpensesForTrip(trip.id);
         deletePackingForTrip(trip.id);
+        deleteEntriesForTrip(trip.id);
+        deleteBookingsForTrip(trip.id);
         deleteRemindersForTrip(trip.id); // and cancels their phone alerts
       },
     );

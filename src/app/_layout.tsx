@@ -5,7 +5,9 @@ import { router, Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { ExpensesProvider } from '../context/ExpensesContext';
+import { BookingsProvider } from '../context/BookingsContext';
 import { ItineraryProvider } from '../context/ItineraryContext';
+import { JournalProvider } from '../context/JournalContext';
 import { PackingProvider } from '../context/PackingContext';
 import { ProfileProvider } from '../context/ProfileContext';
 import { RemindersProvider } from '../context/RemindersContext';
@@ -34,7 +36,7 @@ function ThemedStack() {
     headerShown: true,
     headerStyle: { backgroundColor: colors.background },
     headerTintColor: colors.accent,
-    headerTitleStyle: { color: colors.ink },
+    headerTitleStyle: { color: colors.ink, fontWeight: '700' as const },
     headerShadowVisible: false,
     contentStyle: { backgroundColor: colors.background },
   };
@@ -49,7 +51,6 @@ function ThemedStack() {
           contentStyle paints every screen's background, so there's no white flash between them. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="discover/index" options={{ ...screenHeader, title: 'Discover' }} />
         <Stack.Screen name="discover/[id]" options={{ ...screenHeader, title: 'Idea' }} />
         <Stack.Screen name="trips/new" options={{ ...screenHeader, title: 'New trip' }} />
         <Stack.Screen name="trips/[id]/index" options={{ ...screenHeader, title: 'Trip' }} />
@@ -57,6 +58,9 @@ function ThemedStack() {
         <Stack.Screen name="trips/[id]/budget" options={{ ...screenHeader, title: 'Budget' }} />
         <Stack.Screen name="trips/[id]/expense" options={{ ...screenHeader, title: 'Edit expense' }} />
         <Stack.Screen name="trips/[id]/packing" options={{ ...screenHeader, title: 'Packing list' }} />
+        <Stack.Screen name="trips/[id]/bookings" options={{ ...screenHeader, title: 'Bookings' }} />
+        <Stack.Screen name="trips/[id]/journal" options={{ ...screenHeader, title: 'Journal' }} />
+        <Stack.Screen name="trips/[id]/reminders" options={{ ...screenHeader, title: 'Reminders' }} />
         <Stack.Screen name="trips/[id]/reminder" options={{ ...screenHeader, title: 'Add reminder' }} />
         <Stack.Screen name="trips/[id]/edit" options={{ ...screenHeader, title: 'Edit trip' }} />
       </Stack>
@@ -74,7 +78,11 @@ export default function RootLayout() {
             <ExpensesProvider>
               <RemindersProvider>
                 <PackingProvider>
-                  <ThemedStack />
+                  <JournalProvider>
+                    <BookingsProvider>
+                      <ThemedStack />
+                    </BookingsProvider>
+                  </JournalProvider>
                 </PackingProvider>
               </RemindersProvider>
             </ExpensesProvider>

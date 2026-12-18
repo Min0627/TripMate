@@ -1,11 +1,11 @@
-// One place for colors, spacing and corner sizes, so the whole app looks consistent.
+// One place for colors, spacing, type and corner sizes, so the whole app looks consistent.
 //
-// Colors now come in several THEMES (Dreamy Lavender, Burgundy & Gold, ...). Every theme
-// has the same list of color names, only the values differ. Screens never use a hex code
-// directly: they ask for the current theme with useTheme() (see context/ThemeContext.tsx).
-// To add a new theme, copy one block below, change the values and add it to "themes".
+// A theme is a MODE (light or dark) plus an ACCENT color (indigo, ocean, ...). Every theme has
+// the same list of color names, only the values differ. Screens never use a hex code directly:
+// they ask for the current theme with useTheme() (see context/ThemeContext.tsx).
+// To add an accent color, add one line to ACCENTS below.
 
-import { Platform } from 'react-native';
+import { Platform, ViewStyle } from 'react-native';
 
 // ---------- The shape every theme must follow ----------
 
@@ -15,7 +15,7 @@ export interface Colors {
   line: string; // thin borders and empty bar tracks
   ink: string; // main text
   muted: string; // secondary text
-  dusk: string; // the big boarding-pass card and main buttons
+  dusk: string; // the main color: buttons, the trip header, active tab
   accent: string; // highlight color for text, outlines and selected items on normal cards
   onDusk: string; // text on top of dusk
   onDuskSoft: string; // smaller text on top of dusk
@@ -67,11 +67,29 @@ export interface Theme {
   colors: Colors;
   tints: Tints;
   passport: PassportColors;
+  shadow: ViewStyle; // the soft shadow under cards (none in dark mode, where borders do the job)
 }
 
-// ---------- The themes ----------
+// ---------- Light / dark, and the accent colors ----------
 
-// Paper and ink colors that look the same in every theme (a passport is a passport).
+export type ThemeMode = 'light' | 'dark';
+
+// Each accent has a strong version for light mode and a lighter one for dark mode,
+// so text and buttons stay easy to read in both.
+export const ACCENTS: { id: string; name: string; light: string; dark: string }[] = [
+  { id: 'indigo', name: 'Indigo', light: '#4F46E5', dark: '#8E88FF' },
+  { id: 'ocean', name: 'Ocean', light: '#0369A1', dark: '#38BDF8' },
+  { id: 'emerald', name: 'Emerald', light: '#047857', dark: '#34D399' },
+  { id: 'rose', name: 'Rose', light: '#E11D48', dark: '#FB7185' },
+  { id: 'violet', name: 'Violet', light: '#7C3AED', dark: '#A78BFA' },
+];
+
+// "#4F46E5" + 0.1 -> "rgba(79, 70, 229, 0.1)"
+function withAlpha(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
 const stamps = {
   stampBurgundy: '#8A1F3C',
   stampNavy: '#2B3F8F',
@@ -85,306 +103,71 @@ const paper = {
   inkMuted: '#8C7A5B',
 };
 
-const dreamy: Theme = {
-  id: 'dreamy',
-  name: 'Dreamy Lavender',
-  isDark: false,
-  colors: {
-    background: '#F6F3FF',
-    surface: '#FFFFFF',
-    line: '#E6DFFA',
-    ink: '#2B2150',
-    muted: '#6F6890',
-    dusk: '#5B4BC4',
-    accent: '#5B4BC4',
-    onDusk: '#FFFFFF',
-    onDuskSoft: '#E5DCFF',
-    sun: '#FFD166',
-    coral: '#FF7F6E',
-    peach: '#FFC9A8',
-    lagoon: '#5FC9E6',
-    mint: '#A6EBCB',
-    lilac: '#CDBFFA',
-    berry: '#D6336C',
-    duskLight: '#7D6FE3',
-    duskDark: '#3B2C9B',
-    snow: '#EDE8FF',
-    tower: '#FFE2D6',
-    successBg: '#CFF5E3',
-    successText: '#14684A',
-    soft: 'rgba(205, 191, 250, 0.35)',
-  },
-  tints: { mint: '#DDF8EC', peach: '#FFE9DA', lagoon: '#DDF3FA' },
-  passport: {
-    burgundy: '#5C1A2E',
-    burgundyDeep: '#3F0F1E',
-    accentText: '#5C1A2E',
-    gold: '#D9B46C',
-    goldSoft: 'rgba(217, 180, 108, 0.35)',
-    goldWash: 'rgba(217, 180, 108, 0.18)',
-    ...paper,
-    ...stamps,
-  },
+const passportColors: PassportColors = {
+  burgundy: '#5C1A2E',
+  burgundyDeep: '#3F0F1E',
+  accentText: '#5C1A2E',
+  gold: '#D9B46C',
+  goldSoft: 'rgba(217, 180, 108, 0.35)',
+  goldWash: 'rgba(217, 180, 108, 0.18)',
+  ...paper,
+  ...stamps,
 };
 
-const burgundy: Theme = {
-  id: 'burgundy',
-  name: 'Burgundy & Gold',
-  isDark: false,
-  colors: {
-    background: '#FAF3EA',
-    surface: '#FFFDF9',
-    line: '#EADFCB',
-    ink: '#2E1520',
-    muted: '#7A6068',
-    dusk: '#5C1A2E',
-    accent: '#5C1A2E',
-    onDusk: '#FBF3E6',
-    onDuskSoft: '#EBD3CC',
-    sun: '#E8C46E',
-    coral: '#D9694F',
-    peach: '#F2C9A5',
-    lagoon: '#7FB7B0',
-    mint: '#B7DDC4',
-    lilac: '#E8CCCB',
-    berry: '#C62D4E',
-    duskLight: '#8A3A50',
-    duskDark: '#3A0E1B',
-    snow: '#F6E9D8',
-    tower: '#F2D9A8',
-    successBg: '#DDEFD9',
-    successText: '#2F6B3A',
-    soft: 'rgba(217, 180, 108, 0.22)',
-  },
-  tints: { mint: '#E4F2E6', peach: '#FBE8D5', lagoon: '#E1EEEA' },
-  passport: {
-    burgundy: '#5C1A2E',
-    burgundyDeep: '#3F0F1E',
-    accentText: '#5C1A2E',
-    gold: '#D9B46C',
-    goldSoft: 'rgba(217, 180, 108, 0.35)',
-    goldWash: 'rgba(217, 180, 108, 0.18)',
-    ...paper,
-    ...stamps,
-  },
-};
+export function makeTheme(mode: ThemeMode, accentId: string): Theme {
+  const accent = ACCENTS.find((item) => item.id === accentId) ?? ACCENTS[0];
+  const dark = mode === 'dark';
+  const main = dark ? accent.dark : accent.light;
+  const soft = withAlpha(main, dark ? 0.18 : 0.1);
 
-const ocean: Theme = {
-  id: 'ocean',
-  name: 'Ocean Teal',
-  isDark: false,
-  colors: {
-    background: '#EAF6F7',
-    surface: '#FFFFFF',
-    line: '#CFE6E8',
-    ink: '#0E2F3A',
-    muted: '#4F7480',
-    dusk: '#0F6E7A',
-    accent: '#0F6E7A',
-    onDusk: '#FFFFFF',
-    onDuskSoft: '#CDEFF2',
-    sun: '#FFD166',
-    coral: '#FF8A6B',
-    peach: '#FFD3B0',
-    lagoon: '#4FC3D9',
-    mint: '#A6EBCB',
-    lilac: '#BFE5EA',
-    berry: '#D6336C',
-    duskLight: '#3FA3B0',
-    duskDark: '#094A53',
-    snow: '#E6F7F8',
-    tower: '#FFE2C8',
-    successBg: '#CFF5E3',
-    successText: '#14684A',
-    soft: 'rgba(79, 195, 217, 0.2)',
-  },
-  tints: { mint: '#DDF8EC', peach: '#FFEBDD', lagoon: '#D9F1F6' },
-  passport: {
-    burgundy: '#0B4F58',
-    burgundyDeep: '#063840',
-    accentText: '#0B4F58',
-    gold: '#E2C37E',
-    goldSoft: 'rgba(226, 195, 126, 0.35)',
-    goldWash: 'rgba(226, 195, 126, 0.18)',
-    ...paper,
-    ...stamps,
-  },
-};
+  return {
+    id: `${mode}-${accent.id}`,
+    name: `${dark ? 'Dark' : 'Light'} ${accent.name}`,
+    isDark: dark,
+    colors: {
+      background: dark ? '#0D0E13' : '#F5F6FA',
+      surface: dark ? '#171922' : '#FFFFFF',
+      line: dark ? '#272B38' : '#E8EAF1',
+      ink: dark ? '#F3F4F8' : '#12141D',
+      muted: dark ? '#9AA1B2' : '#677084',
+      dusk: main,
+      accent: main,
+      onDusk: dark ? '#0D0E13' : '#FFFFFF',
+      onDuskSoft: dark ? 'rgba(13, 14, 19, 0.7)' : 'rgba(255, 255, 255, 0.78)',
+      sun: '#FFC84A',
+      coral: '#FF7A59',
+      peach: '#FFB48A',
+      lagoon: '#38BDF8',
+      mint: '#34D399',
+      lilac: soft, // selected chips and soft highlights
+      berry: dark ? '#FB7185' : '#E11D48',
+      duskLight: withAlpha(main, 0.55),
+      duskDark: withAlpha(main, 0.9),
+      snow: soft,
+      tower: soft,
+      successBg: dark ? 'rgba(52, 211, 153, 0.16)' : '#DCFCE7',
+      successText: dark ? '#6EE7B7' : '#166534',
+      soft,
+    },
+    tints: {
+      mint: dark ? 'rgba(52, 211, 153, 0.14)' : '#E3F8EE',
+      peach: dark ? 'rgba(255, 180, 138, 0.14)' : '#FFEFE3',
+      lagoon: dark ? 'rgba(56, 189, 248, 0.14)' : '#E3F4FD',
+    },
+    passport: passportColors,
+    shadow: dark ? {} : { boxShadow: '0 2px 12px rgba(18, 20, 29, 0.06)' },
+  };
+}
 
-const sunset: Theme = {
-  id: 'sunset',
-  name: 'Golden Sunset',
-  isDark: false,
-  colors: {
-    background: '#FFF4EC',
-    surface: '#FFFFFF',
-    line: '#F5DFCF',
-    ink: '#3A1F1A',
-    muted: '#8A6A5E',
-    dusk: '#C4461A',
-    accent: '#C4461A',
-    onDusk: '#FFFFFF',
-    onDuskSoft: '#FFE3D2',
-    sun: '#FFD166',
-    coral: '#F26B5B',
-    peach: '#FFC9A8',
-    lagoon: '#6CC6D8',
-    mint: '#B5E8CF',
-    lilac: '#F9CDB8',
-    berry: '#B0123F',
-    duskLight: '#E9805A',
-    duskDark: '#8F2E0F',
-    snow: '#FFEDE0',
-    tower: '#FFE9B8',
-    successBg: '#D6F3E2',
-    successText: '#14684A',
-    soft: 'rgba(249, 205, 184, 0.4)',
-  },
-  tints: { mint: '#DDF4E8', peach: '#FFE6D2', lagoon: '#DDF1F6' },
-  passport: {
-    burgundy: '#6E2414',
-    burgundyDeep: '#451508',
-    accentText: '#6E2414',
-    gold: '#F2C879',
-    goldSoft: 'rgba(242, 200, 121, 0.35)',
-    goldWash: 'rgba(242, 200, 121, 0.18)',
-    ...paper,
-    ...stamps,
-  },
-};
+export const DEFAULT_THEME_ID = 'light-indigo';
 
-const midnight: Theme = {
-  id: 'midnight',
-  name: 'Midnight',
-  isDark: true,
-  colors: {
-    background: '#14112B',
-    surface: '#1F1A3D',
-    line: '#352E66',
-    ink: '#F1ECFF',
-    muted: '#A9A2CC',
-    dusk: '#5B4BC4',
-    accent: '#A99BFF',
-    onDusk: '#FFFFFF',
-    onDuskSoft: '#E5DCFF',
-    sun: '#FFD166',
-    coral: '#FF7F6E',
-    peach: '#7A3E5C',
-    lagoon: '#5FC9E6',
-    mint: '#3FB58A',
-    lilac: '#3B3270',
-    berry: '#FF5C8A',
-    duskLight: '#7D6FE3',
-    duskDark: '#3B2C9B',
-    snow: '#EDE8FF',
-    tower: '#FFE2D6',
-    successBg: '#1D4A3A',
-    successText: '#8FE3BE',
-    soft: 'rgba(108, 92, 231, 0.25)',
-  },
-  tints: { mint: '#1B3A33', peach: '#3D2A3A', lagoon: '#1A3347' },
-  passport: {
-    burgundy: '#5C1A2E',
-    burgundyDeep: '#3F0F1E',
-    accentText: '#D9B46C',
-    gold: '#D9B46C',
-    goldSoft: 'rgba(217, 180, 108, 0.35)',
-    goldWash: 'rgba(217, 180, 108, 0.18)',
-    ...paper,
-    ...stamps,
-  },
-};
-
-const noir: Theme = {
-  id: 'noir',
-  name: 'Noir & Gold',
-  isDark: true,
-  colors: {
-    background: '#0F0D0B',
-    surface: '#1A1714',
-    line: '#3A3126',
-    ink: '#F5EBD7',
-    muted: '#A99A80',
-    dusk: '#80612A',
-    accent: '#E0BC70',
-    onDusk: '#FFF6E0',
-    onDuskSoft: '#EBD9B0',
-    sun: '#F0CD7A',
-    coral: '#C9704F',
-    peach: '#8A5A3C',
-    lagoon: '#6FA39A',
-    mint: '#4E8A6B',
-    lilac: '#3A3024',
-    berry: '#E5557A',
-    duskLight: '#B08A45',
-    duskDark: '#3D2C0F',
-    snow: '#F3E6CB',
-    tower: '#F0CD7A',
-    successBg: '#24402F',
-    successText: '#9BDDB0',
-    soft: 'rgba(224, 188, 112, 0.14)',
-  },
-  tints: { mint: '#1E2B22', peach: '#33261B', lagoon: '#1C2B2A' },
-  passport: {
-    burgundy: '#2A2018',
-    burgundyDeep: '#080605',
-    accentText: '#E0BC70',
-    gold: '#E0BC70',
-    goldSoft: 'rgba(224, 188, 112, 0.4)',
-    goldWash: 'rgba(224, 188, 112, 0.18)',
-    ...paper,
-    ...stamps,
-  },
-};
-
-const emerald: Theme = {
-  id: 'emerald',
-  name: 'Emerald Night',
-  isDark: true,
-  colors: {
-    background: '#0B1714',
-    surface: '#12241F',
-    line: '#25433A',
-    ink: '#E9F5EE',
-    muted: '#8FB5A6',
-    dusk: '#0F6B52',
-    accent: '#6FE0B5',
-    onDusk: '#FFFFFF',
-    onDuskSoft: '#CDEFE0',
-    sun: '#F2D27A',
-    coral: '#E88A6A',
-    peach: '#5E4A3A',
-    lagoon: '#4FC3D9',
-    mint: '#3FB58A',
-    lilac: '#1F4A3E',
-    berry: '#FF6B8E',
-    duskLight: '#2FA37F',
-    duskDark: '#07402F',
-    snow: '#E4F7EE',
-    tower: '#F2D27A',
-    successBg: '#1D4A3A',
-    successText: '#8FE3BE',
-    soft: 'rgba(111, 224, 181, 0.15)',
-  },
-  tints: { mint: '#16372E', peach: '#33291F', lagoon: '#173340' },
-  passport: {
-    burgundy: '#0F4D3B',
-    burgundyDeep: '#06241B',
-    accentText: '#D9B46C',
-    gold: '#D9B46C',
-    goldSoft: 'rgba(217, 180, 108, 0.35)',
-    goldWash: 'rgba(217, 180, 108, 0.18)',
-    ...paper,
-    ...stamps,
-  },
-};
-
-// All themes, in the order they appear on the Profile screen.
-export const themes: Theme[] = [dreamy, burgundy, ocean, sunset, midnight, noir, emerald];
-export const DEFAULT_THEME_ID = dreamy.id;
-
+// "light-indigo", "dark-rose"... Anything unknown (including the old theme names from
+// earlier versions of the app) falls back to a sensible choice instead of crashing.
 export function getThemeById(id: string): Theme {
-  return themes.find((theme) => theme.id === id) ?? dreamy;
+  const match = /^(light|dark)-([a-z]+)$/.exec(id);
+  if (match) return makeTheme(match[1] as ThemeMode, match[2]);
+  const wasDark = ['midnight', 'noir', 'emerald'].includes(id);
+  return makeTheme(wasDark ? 'dark' : 'light', 'indigo');
 }
 
 // ---------- Things that do NOT change with the theme ----------
@@ -397,20 +180,29 @@ export const spacing = {
   xl: 32,
 };
 
-// Different sizes on purpose: the biggest card is the roundest.
+// One calm family of corners: cards 20, buttons and inputs 16, small things 12.
 export const radius = {
-  sm: 14,
-  md: 20,
-  lg: 26,
-  xl: 34,
+  sm: 12,
+  md: 16,
+  lg: 20,
+  xl: 28,
 };
 
-// A serif face for the passport pages. These are the phone's built-in fonts,
+// Text sizes. Big, confident titles; everything else quiet.
+export const type = {
+  largeTitle: { fontSize: 32, fontWeight: '800', letterSpacing: -0.8 },
+  title: { fontSize: 22, fontWeight: '800', letterSpacing: -0.4 },
+  headline: { fontSize: 17, fontWeight: '700' },
+  body: { fontSize: 15, fontWeight: '500' },
+  caption: { fontSize: 13, fontWeight: '600' },
+} as const;
+
+// A serif face for the passport stamps. These are the phone's built-in fonts,
 // so we don't need to install anything.
 export const fonts = {
   serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'Georgia, serif' }),
 };
 
-// Extra empty space at the bottom of scrolling screens, so the floating island bar
+// Extra empty space at the bottom of scrolling screens, so the tab bar
 // never covers the last item.
-export const ISLAND_CLEARANCE = 124;
+export const ISLAND_CLEARANCE = 96;

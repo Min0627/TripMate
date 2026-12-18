@@ -5,11 +5,13 @@
 //   const styles = useStyles(createStyles);   // for their StyleSheet (see any component)
 
 import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useColorScheme } from 'react-native';
 import { DEFAULT_THEME_ID, getThemeById, Theme } from '../constants/theme';
 import { loadThemeId, saveThemeId } from '../storage/themeStorage';
 
 interface ThemeContextValue {
   theme: Theme;
+  themeId: string; // what the user picked, like "auto-indigo". "auto" follows the phone's light/dark setting
   setThemeId: (id: string) => void;
 }
 
@@ -34,7 +36,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (canSave.current) saveThemeId(themeId);
   }, [themeId]);
 
-  const value = useMemo(() => ({ theme: getThemeById(themeId), setThemeId }), [themeId]);
+  const systemScheme = useColorScheme();
+
+  const value = useMemo(() => {
+    // "auto-indigo" becomes "dark-indigo" or "light-indigo", depending on the phone.
+    const resolved = themeId.startsWith('auto-')
+      ? `${systemScheme === 'dark' ? 'dark' : 'light'}-${themeId.slice(5)}`
+      : themeId;
+    return { theme: getThemeById(resolved), themeId, setThemeId };
+  }, [themeId, systemScheme]);
 
   // Wait for the saved theme before drawing anything, so you never see a flash of the wrong colors.
   if (isLoading) return null;
@@ -47,8 +57,8 @@ export function useTheme() {
   if (!context) {
     throw new Error('useTheme must be used inside <ThemeProvider>.');
   }
-  const { theme, setThemeId } = context;
-  return { theme, setThemeId, colors: theme.colors, tints: theme.tints, passport: theme.passport };
+  const { theme, themeId, setThemeId } = context;
+  return { theme, themeId, setThemeId, colors: theme.colors, tints: theme.tints, passport: theme.passport };
 }
 
 // Builds a component's styles from the current theme. "createStyles" is a function that

@@ -1,12 +1,10 @@
-// Shown on the dashboard when there is no trip to feature yet.
-// Reuses the flight arc, so even the empty screen has a little plane flying.
+// Shown on Home when there is no trip to feature yet.
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { radius, spacing, Theme } from '../constants/theme';
-import FlightPath from './FlightPath';
-import PrimaryButton from './PrimaryButton';
 import { useStyles } from '../context/ThemeContext';
+import PrimaryButton from './PrimaryButton';
 
 interface EmptyTripCardProps {
   title: string;
@@ -17,67 +15,26 @@ interface EmptyTripCardProps {
 export default function EmptyTripCard({ title, subtitle, onPlanTrip }: EmptyTripCardProps) {
   const styles = useStyles(createStyles);
   return (
-    <Animated.View entering={FadeInDown.springify().damping(13).stiffness(110)} style={styles.card}>
-      <View style={[styles.blob, styles.blobCoral]} pointerEvents="none" />
-      <View style={[styles.blob, styles.blobLagoon]} pointerEvents="none" />
-
+    <Animated.View entering={FadeInDown.springify().damping(15).stiffness(120)} style={styles.card}>
       <Text style={styles.emoji}>🧳</Text>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.subtitle}>{subtitle}</Text>
-      <View style={styles.arc}>
-        <FlightPath />
-      </View>
-      <PrimaryButton variant="secondary" label="Plan a trip" onPress={onPlanTrip} />
+      <PrimaryButton label="Plan a trip" icon="add" onPress={onPlanTrip} />
     </Animated.View>
   );
 }
 
-const createStyles = ({ colors }: Theme) => StyleSheet.create({
+const createStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   card: {
-    backgroundColor: colors.dusk,
+    backgroundColor: colors.surface,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.line,
     padding: spacing.lg,
-    marginBottom: spacing.lg,
-    overflow: 'hidden',
+    gap: spacing.sm,
+    ...shadow,
   },
-  blob: {
-    position: 'absolute',
-    borderRadius: 999,
-  },
-  blobCoral: {
-    width: 170,
-    height: 170,
-    top: -60,
-    right: -50,
-    backgroundColor: colors.coral,
-    opacity: 0.75,
-  },
-  blobLagoon: {
-    width: 120,
-    height: 120,
-    bottom: -40,
-    left: -30,
-    backgroundColor: colors.lagoon,
-    opacity: 0.3,
-  },
-  arc: {
-    marginBottom: spacing.md, // keeps the dotted arc from touching the button
-  },
-  emoji: {
-    fontSize: 44,
-    marginBottom: spacing.sm,
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: colors.onDusk,
-    letterSpacing: -0.8,
-  },
-  subtitle: {
-    fontSize: 15,
-    color: colors.onDuskSoft,
-    marginTop: spacing.xs,
-    marginBottom: spacing.sm,
-    lineHeight: 21,
-  },
+  emoji: { fontSize: 44 },
+  title: { fontSize: 22, fontWeight: '800', color: colors.ink, letterSpacing: -0.4 },
+  subtitle: { fontSize: 15, color: colors.muted, lineHeight: 21, marginBottom: spacing.sm },
 });

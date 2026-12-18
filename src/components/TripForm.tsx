@@ -187,7 +187,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   input: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: spacing.md,
     paddingVertical: 14,
@@ -206,7 +206,7 @@ const createStyles = ({ colors }: Theme) => StyleSheet.create({
   box: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,

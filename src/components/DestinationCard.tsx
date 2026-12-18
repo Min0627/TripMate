@@ -4,13 +4,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 import { radius, spacing, Theme } from '../constants/theme';
 import { useStyles, useTheme } from '../context/ThemeContext';
-import { Destination, getNightsLabel } from '../data/destinations';
+import { Place } from '../data/places';
 import { getTripGradient } from '../utils/tripLook';
 import BouncyPressable from './BouncyPressable';
 import Icon from './Icon';
 
 interface DestinationCardProps {
-  destination: Destination;
+  destination: Place;
   onPress: () => void;
 }
 
@@ -29,7 +29,7 @@ export default function DestinationCard({ destination, onPress }: DestinationCar
       </LinearGradient>
       <View style={styles.details}>
         <Text style={styles.city}>{destination.city}</Text>
-        <Text style={styles.country}>{destination.country} · {getNightsLabel(destination)}</Text>
+        <Text style={styles.country}>{destination.country} · {destination.highlights.length} things to see</Text>
         <Text style={styles.tagline} numberOfLines={2}>{destination.tagline}</Text>
       </View>
       <Icon name="chevron-forward" size={18} color={colors.muted} />

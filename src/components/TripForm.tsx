@@ -3,7 +3,9 @@
 
 import { ReactNode, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { CURRENCIES } from '../constants/currencies';
+import { CURRENCY_OPTIONS } from '../constants/currencies';
+import { findPlaceByName, PLACES, placeName } from '../data/places';
+import PickerField from './PickerField';
 import { radius, spacing, Theme } from '../constants/theme';
 import { useProfile } from '../context/ProfileContext';
 import { TripInput } from '../types/trip';
@@ -48,6 +50,17 @@ export default function TripForm({ initialValues, submitLabel, onSubmit, footer 
 
   const days = tripLengthInDays(toDateString(startDate), toDateString(endDate));
   const lengthLabel = days === 1 ? 'Day trip' : `${days} days, ${days - 1} nights`;
+
+  // Picking a known place also fills in its currency and icon, and suggests a trip name.
+  // You can still change all of them afterwards.
+  const handleDestinationChange = (value: string) => {
+    setDestination(value);
+    const known = findPlaceByName(value);
+    if (!known) return;
+    setCurrency(known.currency);
+    setEmoji(known.emoji);
+    if (name.trim() === '') setName(`${known.city} getaway`);
+  };
 
   // If the start date moves past the end date, move the end date with it.
   const handleStartDateChange = (date: Date) => {
@@ -106,19 +119,28 @@ export default function TripForm({ initialValues, submitLabel, onSubmit, footer 
       {errors.name && <Text style={styles.error}>{errors.name}</Text>}
 
       <Text style={styles.label}>Destination</Text>
-      <TextInput
-        style={[styles.input, errors.destination && styles.inputError]}
+      <PickerField
         value={destination}
-        onChangeText={setDestination}
-        placeholder="e.g. Tokyo, Japan or Penang"
-        placeholderTextColor={colors.muted}
-        maxLength={MAX_TEXT_LENGTH}
+        options={PLACES.map((item) => ({
+          id: placeName(item),
+          label: placeName(item),
+          detail: item.tagline,
+          emoji: item.emoji,
+          keywords: item.continent,
+        }))}
+        onChange={handleDestinationChange}
+        placeholder="Search a city or country"
+        title="Where are you going?"
+        searchPlaceholder="Try “Malaysia” or “Tokyo”"
+        allowCustom
+        hasError={Boolean(errors.destination)}
+        accessibilityLabel="Destination"
       />
       {errors.destination && <Text style={styles.error}>{errors.destination}</Text>}
 
       <Text style={styles.label}>Icon</Text>
       <View style={styles.chipRow}>
-        {EMOJI_OPTIONS.map((option) => (
+        {(EMOJI_OPTIONS.includes(emoji) ? EMOJI_OPTIONS : [emoji, ...EMOJI_OPTIONS]).map((option) => (
           <Chip
             key={option}
             selected={option === emoji}
@@ -149,20 +171,15 @@ export default function TripForm({ initialValues, submitLabel, onSubmit, footer 
       {errors.budget && <Text style={styles.error}>{errors.budget}</Text>}
 
       <Text style={styles.label}>Currency</Text>
-      <View style={styles.chipRow}>
-        {CURRENCIES.map((option) => (
-          <Chip
-            key={option}
-            selected={option === currency}
-            onPress={() => setCurrency(option)}
-            accessibilityLabel={`Currency ${option}`}
-          >
-            <Text style={[styles.chipText, option === currency && styles.chipTextSelected]}>
-              {option}
-            </Text>
-          </Chip>
-        ))}
-      </View>
+      <PickerField
+        value={currency}
+        options={CURRENCY_OPTIONS.map((option) => ({ id: option.code, label: option.label }))}
+        onChange={setCurrency}
+        placeholder="Choose a currency"
+        title="Choose a currency"
+        searchPlaceholder="Search country or code"
+        accessibilityLabel="Currency"
+      />
 
       <View style={styles.actions}>
         <PrimaryButton label={submitLabel} onPress={handleSubmit} />

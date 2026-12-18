@@ -1,25 +1,44 @@
-// One Discover idea in detail: the day-by-day plan, and a button that makes it your own trip.
+// One place in detail: what is worth seeing, what to eat, the best time to go. Tick the things
+// you like, then start a trip with them or add them to a trip you already have.
 
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import BouncyPressable from '../../components/BouncyPressable';
+import Icon from '../../components/Icon';
+import PickerField from '../../components/PickerField';
 import PrimaryButton from '../../components/PrimaryButton';
+import SectionTitle from '../../components/SectionTitle';
+import { getCurrencyLabel } from '../../constants/currencies';
 import { radius, spacing, Theme } from '../../constants/theme';
 import { useItinerary } from '../../context/ItineraryContext';
-import { useStyles } from '../../context/ThemeContext';
+import { useStyles, useTheme } from '../../context/ThemeContext';
 import { useTrips } from '../../context/TripsContext';
-import { getDestination, getNightsLabel } from '../../data/destinations';
-import { buildPlansFromDestination, buildTripFromDestination } from '../../utils/discover';
+import { budgetLabel, getPlace, HighlightKind } from '../../data/places';
+import { buildPlansForExistingTrip, buildPlansFromPicks, buildTripFromPlace } from '../../utils/discover';
+import { getTripGradient } from '../../utils/tripLook';
 
-export default function DestinationScreen() {
+const KIND_ICONS: Record<HighlightKind, React.ComponentProps<typeof Icon>['name']> = {
+  Sights: 'camera',
+  Culture: 'business',
+  Nature: 'leaf',
+  Food: 'restaurant',
+  Views: 'sunny',
+  Fun: 'happy',
+};
+
+export default function PlaceScreen() {
   const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addTrip } = useTrips();
+  const { trips, addTrip } = useTrips();
   const { addItem } = useItinerary();
-  const [creating, setCreating] = useState(false); // stops a double tap from making two trips
+  const [picked, setPicked] = useState<number[]>([]); // positions in the highlights list
+  const [busy, setBusy] = useState(false); // stops a double tap from making two trips
 
-  const destination = getDestination(id);
-  if (!destination) {
+  const item = getPlace(id);
+  if (!item) {
     return (
       <View style={styles.missing}>
         <Text style={styles.missingText}>We couldn’t find that place.</Text>
@@ -28,88 +47,179 @@ export default function DestinationScreen() {
     );
   }
 
-  const handleStart = () => {
-    if (creating) return;
-    setCreating(true);
-    const trip = addTrip(buildTripFromDestination(destination));
-    buildPlansFromDestination(destination, trip.id).forEach(addItem);
+  const picks = item.highlights.filter((_, index) => picked.includes(index));
+  const toggle = (index: number) =>
+    setPicked((current) => (current.includes(index) ? current.filter((i) => i !== index) : [...current, index]));
+
+  const startTrip = () => {
+    if (busy) return;
+    setBusy(true);
+    const trip = addTrip(buildTripFromPlace(item, picks.length));
+    buildPlansFromPicks(item, picks, trip.id).forEach(addItem);
     router.replace({ pathname: '/trips/[id]', params: { id: trip.id } });
   };
 
+  const addToTrip = (tripId: string) => {
+    if (busy) return;
+    setBusy(true);
+    buildPlansForExistingTrip(item, picks, tripId).forEach(addItem);
+    router.replace({ pathname: '/trips/[id]', params: { id: tripId } });
+  };
+
+  const facts: { icon: React.ComponentProps<typeof Icon>['name']; label: string; value: string }[] = [
+    { icon: 'calendar', label: 'Best time', value: item.bestTime },
+    { icon: 'cash', label: 'Budget', value: budgetLabel(item.budget) },
+    { icon: 'card', label: 'Currency', value: getCurrencyLabel(item.currency) },
+    { icon: 'restaurant', label: 'Must eat', value: item.mustEat },
+  ];
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: destination.city }} />
+    <View style={styles.screen}>
+      <Stack.Screen options={{ title: item.city }} />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <LinearGradient colors={getTripGradient(item.city)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <Text style={styles.heroEmoji}>{item.emoji}</Text>
+          <Text style={styles.heroCity}>{item.city}</Text>
+          <Text style={styles.heroCountry}>{item.country}</Text>
+          <Text style={styles.heroTagline}>{item.tagline}</Text>
+        </LinearGradient>
 
-      <View style={styles.hero}>
-        <Text style={styles.heroEmoji}>{destination.emoji}</Text>
-        <Text style={styles.heroCity}>{destination.city}</Text>
-        <Text style={styles.heroCountry}>{destination.country} · {getNightsLabel(destination)}</Text>
-        <Text style={styles.heroTagline}>{destination.tagline}</Text>
-        <Text style={styles.bestFor}>Best for: {destination.bestFor}</Text>
-      </View>
-
-      {destination.days.map((stops, index) => (
-        <View key={index} style={styles.dayCard}>
-          <Text style={styles.dayTitle}>Day {index + 1}</Text>
-          {stops.map(([time, title, location]) => (
-            <View key={time + title} style={styles.stop}>
-              <Text style={styles.time}>{time}</Text>
-              <View style={styles.stopText}>
-                <Text style={styles.stopTitle}>{title}</Text>
-                <Text style={styles.stopLocation}>{location}</Text>
+        <View style={styles.body}>
+          <View style={styles.factsBox}>
+            {facts.map((fact) => (
+              <View key={fact.label} style={styles.fact}>
+                <Icon name={fact.icon} size={20} color={colors.accent} />
+                <View style={styles.factText}>
+                  <Text style={styles.factLabel}>{fact.label}</Text>
+                  <Text style={styles.factValue}>{fact.value}</Text>
+                </View>
               </View>
-            </View>
-          ))}
-        </View>
-      ))}
+            ))}
+          </View>
 
-      <Text style={styles.note}>
-        This makes a new trip starting in 30 days with every stop added to your itinerary. Tap Edit on the trip to set
-        your real dates and budget, and change anything you like.
-      </Text>
-      <PrimaryButton label="Start this trip" onPress={handleStart} />
-    </ScrollView>
+          <SectionTitle title="Worth seeing and doing" />
+          <Text style={styles.hint}>Tap the ones you like. They go into your plan.</Text>
+          {item.highlights.map(([name, kind, about], index) => {
+            const selected = picked.includes(index);
+            return (
+              <BouncyPressable
+                key={name}
+                onPress={() => toggle(index)}
+                accessibilityRole="button"
+                accessibilityLabel={`${selected ? 'Remove' : 'Pick'} ${name}`}
+                aria-selected={selected}
+                style={[styles.row, selected && styles.rowSelected]}
+              >
+                <View style={styles.kindTile}>
+                  <Icon name={KIND_ICONS[kind]} size={22} color={colors.accent} />
+                </View>
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>{name}</Text>
+                  <Text style={styles.rowKind}>{kind}</Text>
+                  <Text style={styles.rowAbout}>{about}</Text>
+                </View>
+                <Icon
+                  name={selected ? 'checkmark-circle' : 'add-circle-outline'}
+                  size={28}
+                  color={selected ? colors.accent : colors.muted}
+                />
+              </BouncyPressable>
+            );
+          })}
+
+          <Text style={styles.note}>
+            Prices and opening times change, so check them before you go. You can edit every plan afterwards.
+          </Text>
+        </View>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <PrimaryButton
+          label={picks.length === 0 ? 'Start a trip here' : `Start a trip with ${picks.length} pick${picks.length === 1 ? '' : 's'}`}
+          icon="airplane"
+          onPress={startTrip}
+        />
+        {trips.length > 0 && picks.length > 0 && (
+          <PickerField
+            value=""
+            options={trips.map((trip) => ({ id: trip.id, label: trip.name, detail: trip.destination, emoji: trip.emoji }))}
+            onChange={addToTrip}
+            placeholder="Add to a trip"
+            title="Add to which trip?"
+            searchPlaceholder="Search your trips"
+            accessibilityLabel="Add to a trip"
+            renderTrigger={(open) => (
+              <View style={styles.secondary}>
+                <PrimaryButton variant="secondary" label="Add picks to a trip I have" icon="albums-outline" onPress={open} />
+              </View>
+            )}
+          />
+        )}
+      </View>
+    </View>
   );
 }
 
-const createStyles = ({ colors }: Theme) => StyleSheet.create({
+const createStyles = ({ colors, shadow }: Theme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.md, paddingBottom: spacing.xl },
-  hero: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: spacing.lg,
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  heroEmoji: { fontSize: 48 },
-  heroCity: { fontSize: 26, fontWeight: '800', color: colors.ink, marginTop: spacing.xs },
-  heroCountry: { fontSize: 14, fontWeight: '700', color: colors.accent, marginTop: 2 },
-  heroTagline: { fontSize: 15, color: colors.ink, textAlign: 'center', marginTop: spacing.sm, lineHeight: 21 },
-  bestFor: { fontSize: 13, color: colors.muted, marginTop: spacing.sm, textAlign: 'center' },
-  dayCard: {
+  content: { paddingBottom: 180 },
+  hero: { padding: spacing.lg, paddingBottom: spacing.xl, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
+  heroEmoji: { fontSize: 52 },
+  heroCity: { fontSize: 34, fontWeight: '800', color: '#FFFFFF', letterSpacing: -0.8, marginTop: spacing.sm },
+  heroCountry: { fontSize: 16, fontWeight: '700', color: 'rgba(255, 255, 255, 0.85)' },
+  heroTagline: { fontSize: 15, color: 'rgba(255, 255, 255, 0.92)', marginTop: spacing.sm, lineHeight: 21 },
+  body: { padding: spacing.md },
+  factsBox: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.line,
     padding: spacing.md,
+    gap: spacing.md,
+    ...shadow,
+  },
+  fact: { flexDirection: 'row', gap: spacing.md - 2, alignItems: 'flex-start' },
+  factText: { flex: 1 },
+  factLabel: { fontSize: 12, fontWeight: '800', color: colors.muted, letterSpacing: 0.6, textTransform: 'uppercase' },
+  factValue: { fontSize: 15, fontWeight: '600', color: colors.ink, marginTop: 1, lineHeight: 20 },
+  hint: { fontSize: 14, color: colors.muted, marginTop: -spacing.xs, marginBottom: spacing.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md - 2,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.line,
+    padding: spacing.md - 2,
     marginBottom: spacing.sm,
   },
-  dayTitle: { fontSize: 16, fontWeight: '800', color: colors.ink, marginBottom: spacing.sm },
-  stop: { flexDirection: 'row', gap: spacing.md, paddingVertical: 6 },
-  time: { width: 48, fontSize: 14, fontWeight: '800', color: colors.accent },
-  stopText: { flex: 1 },
-  stopTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  stopLocation: { fontSize: 13, color: colors.muted, marginTop: 1 },
-  note: { fontSize: 13, color: colors.muted, lineHeight: 19, marginVertical: spacing.md },
-  missing: {
-    flex: 1,
+  rowSelected: { borderColor: colors.accent, backgroundColor: colors.lilac },
+  kindTile: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.sm + 2,
+    backgroundColor: colors.lilac,
+    alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.lg,
-    gap: spacing.md,
-    backgroundColor: colors.background,
   },
+  rowText: { flex: 1 },
+  rowTitle: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  rowKind: { fontSize: 12, fontWeight: '800', color: colors.accent, marginTop: 1 },
+  rowAbout: { fontSize: 14, color: colors.muted, marginTop: 3, lineHeight: 19 },
+  note: { fontSize: 13, color: colors.muted, lineHeight: 19, marginTop: spacing.sm },
+  footer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: spacing.md,
+    gap: spacing.sm,
+    backgroundColor: colors.background,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  secondary: {},
+  missing: { flex: 1, justifyContent: 'center', padding: spacing.lg, gap: spacing.md, backgroundColor: colors.background },
   missingText: { fontSize: 16, color: colors.muted, textAlign: 'center' },
 });

@@ -4,7 +4,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 import Card from '../../components/Card';
@@ -12,13 +12,12 @@ import Chip from '../../components/Chip';
 import PrimaryButton from '../../components/PrimaryButton';
 import SectionTitle from '../../components/SectionTitle';
 import StampCard, { GhostStamp } from '../../components/StampCard';
-import ThemePicker from '../../components/ThemePicker';
-import { CURRENCIES } from '../../constants/currencies';
+import Icon from '../../components/Icon';
+import BouncyPressable from '../../components/BouncyPressable';
 import { ISLAND_CLEARANCE, radius, spacing, Theme, type } from '../../constants/theme';
 import { useProfile } from '../../context/ProfileContext';
 import { useStyles, useTheme } from '../../context/ThemeContext';
 import { useTrips } from '../../context/TripsContext';
-import { sendTestAlert } from '../../services/notifications';
 import { getPassportData } from '../../utils/passport';
 
 const AVATARS = ['😎', '🧑‍🚀', '🦊', '🐼', '🐙', '🌴', '🦋', '🍜', '🎒', '🌈', '🐳', '🦄'];
@@ -44,31 +43,14 @@ export default function ProfileScreen() {
   // The form keeps its own copy until the user taps "Save profile".
   const [name, setName] = useState(profile.name);
   const [avatar, setAvatar] = useState(profile.avatar);
-  const [homeCurrency, setHomeCurrency] = useState(profile.homeCurrency);
 
   const travelerSince = new Date(profile.createdAt).toLocaleDateString(undefined, {
     month: 'long',
     year: 'numeric',
   });
 
-  // Lets you check that reminders will really reach this phone.
-  const handleTestAlert = async () => {
-    const result = await sendTestAlert();
-    if (result === 'scheduled') {
-      Alert.alert('Test alert on its way', 'It should arrive in about 5 seconds. You can switch to another app or lock the screen.');
-    } else if (result === 'denied') {
-      Alert.alert(
-        'Alerts are off',
-        'TripMate isn’t allowed to send notifications. Turn them on in Settings.',
-        [{ text: 'Not now', style: 'cancel' }, { text: 'Open Settings', onPress: () => Linking.openSettings() }],
-      );
-    } else {
-      Alert.alert('Not available here', 'Phone alerts only work on a phone, not in a web browser.');
-    }
-  };
-
   const handleSave = () => {
-    updateProfile({ name: name.trim(), avatar, homeCurrency });
+    updateProfile({ name: name.trim(), avatar, homeCurrency: profile.homeCurrency });
     // Profile is a tab, so there is no "back". Jump to the Home tab to see the new greeting.
     router.navigate('/');
   };
@@ -81,7 +63,17 @@ export default function ProfileScreen() {
         automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.title}>You</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.title}>You</Text>
+          <BouncyPressable
+            onPress={() => router.push('/settings')}
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
+            style={styles.gear}
+          >
+            <Icon name="settings-outline" size={24} color={colors.ink} />
+          </BouncyPressable>
+        </View>
         <View style={styles.hero}>
           <View style={styles.avatarCircle}>
             {/* "key" changes with the avatar, so the new emoji pops in each time you pick one. */}
@@ -122,11 +114,6 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <SectionTitle title="Appearance" />
-        <Card>
-          <ThemePicker />
-        </Card>
-
         <SectionTitle title="Your details" />
         <Card>
           <Text style={styles.label}>Pick your avatar</Text>
@@ -155,30 +142,9 @@ export default function ProfileScreen() {
             returnKeyType="done"
           />
 
-          <Text style={styles.label}>Home currency</Text>
-          <View style={styles.chipRow}>
-            {CURRENCIES.map((option) => (
-              <Chip
-                key={option}
-                selected={option === homeCurrency}
-                onPress={() => setHomeCurrency(option)}
-                accessibilityLabel={`Currency ${option}`}
-              >
-                <Text style={[styles.chipText, option === homeCurrency && styles.chipTextSelected]}>
-                  {option}
-                </Text>
-              </Chip>
-            ))}
-          </View>
           <View style={styles.saveRow}>
             <PrimaryButton label="Save profile" onPress={handleSave} />
           </View>
-        </Card>
-
-        <SectionTitle title="Reminder alerts" />
-        <Card>
-          <Text style={styles.hint}>Send yourself a test to check that flight and train alerts will reach you.</Text>
-          <PrimaryButton variant="secondary" icon="notifications" label="Send a test alert" onPress={handleTestAlert} />
         </Card>
 
         <View style={styles.note}>
@@ -196,7 +162,18 @@ export default function ProfileScreen() {
 const createStyles = ({ colors, passport, shadow }: Theme) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: ISLAND_CLEARANCE },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { ...type.largeTitle, color: colors.ink },
+  gear: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   hero: { alignItems: 'center', marginTop: spacing.md },
   avatarCircle: {
     width: 104,

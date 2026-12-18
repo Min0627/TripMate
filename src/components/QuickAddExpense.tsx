@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { radius, spacing, Theme } from '../constants/theme';
 import { useStyles, useTheme } from '../context/ThemeContext';
-import { CURRENCIES } from '../constants/currencies';
+import { CURRENCIES, CURRENCY_OPTIONS } from '../constants/currencies';
+import PickerField from './PickerField';
 import { loadRates, RateMap, saveRates } from '../storage/rateStorage';
 import { ExpenseCategory, ExpenseInput } from '../types/trip';
 import { getCategory, parseAmount } from '../utils/budget';
@@ -165,7 +166,7 @@ export default function QuickAddExpense({ tripId, currency, dayCount, defaultDay
       <Text style={styles.heading}>Quick add</Text>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.currencyRow}>
-        {[currency, ...CURRENCIES.filter((code) => code !== currency)].map((code) => (
+        {Array.from(new Set([currency, paidIn, ...CURRENCIES])).map((code) => (
           <Chip
             key={code}
             selected={code === paidIn}
@@ -175,6 +176,20 @@ export default function QuickAddExpense({ tripId, currency, dayCount, defaultDay
             <Text style={[styles.currencyChip, code === paidIn && styles.currencyChipSelected]}>{code}</Text>
           </Chip>
         ))}
+        <PickerField
+          value={paidIn}
+          options={CURRENCY_OPTIONS.map((option) => ({ id: option.code, label: option.label }))}
+          onChange={chooseCurrency}
+          placeholder="More"
+          title="Paid in which currency?"
+          searchPlaceholder="Search country or code"
+          accessibilityLabel="More currencies"
+          renderTrigger={(open) => (
+            <Chip selected={false} onPress={open} accessibilityLabel="More currencies">
+              <Text style={styles.currencyChip}>More ▾</Text>
+            </Chip>
+          )}
+        />
       </ScrollView>
 
       <View style={[styles.amountBox, error !== '' && styles.amountBoxError]}>

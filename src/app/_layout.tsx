@@ -51,6 +51,7 @@ function ThemedStack() {
           contentStyle paints every screen's background, so there's no white flash between them. */}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="settings" options={{ ...screenHeader, title: 'Settings' }} />
         <Stack.Screen name="discover/[id]" options={{ ...screenHeader, title: 'Idea' }} />
         <Stack.Screen name="trips/new" options={{ ...screenHeader, title: 'New trip' }} />
         <Stack.Screen name="trips/[id]/index" options={{ ...screenHeader, title: 'Trip' }} />
